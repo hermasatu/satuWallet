@@ -221,7 +221,8 @@ table.rk-l td .inp.ti{border-color:transparent;background:transparent;padding:4p
 .dn-el{display:flex;gap:6px;align-items:flex-start;margin-top:8px;background:#f3f4f6;border-radius:8px;padding:7px 10px;font-size:12px;color:#374151;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;word-break:break-all}.dn-el svg{flex:none;margin-top:1px}
 .dn-link{border:0;background:transparent;color:#4f46e5;font-size:12.5px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:4px;padding:2px 4px}.dn-link.rd{color:#dc2626}
 #dn_hl{position:fixed;z-index:95;pointer-events:none;border:2px solid #4f46e5;background:rgba(79,70,229,.12);border-radius:4px;transition:all .06s}
-#dn_tip{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:96;background:#111827;color:#fff;font-size:13px;font-weight:600;padding:7px 14px;border-radius:999px;pointer-events:none}
+#dn_tip{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);left:50%;transform:translateX(-50%);z-index:96;background:#111827;color:#fff;font-size:13px;font-weight:600;padding:7px 8px 7px 14px;border-radius:999px;pointer-events:auto;max-width:calc(100vw - 24px)} /* 2026.11.29 (DN-261128-133138-312): pointer-events:none membuat tombol Selesai tidak bisa diklik (klik tembus ke header) */
+#dn_tip #dn_ok26{height:30px;padding:0 14px;border-radius:999px;background:#fff;color:#0f172a;font-weight:800;margin-left:6px;cursor:pointer}
 .dn-page{color:var(--fg)}.dn-tabs{display:flex;gap:6px;flex-wrap:wrap}
 .dn-tabs button{border:1px solid #e5e7eb;background:#fff;color:#374151;border-radius:999px;padding:4px 12px;font-size:13px;cursor:pointer}.dn-tabs button.on{background:#eef2ff;border-color:#a5b4fc;color:#3730a3;font-weight:600}
 .dn-grp{margin:18px 0 6px;display:flex;align-items:center;gap:8px;font-weight:600}
@@ -283,6 +284,7 @@ table.rk-l td .inp.ti{border-color:transparent;background:transparent;padding:4p
  <button data-t="m" onclick="go('m')"><i data-i="sliders" data-s="18"></i>Kelola</button>
  <div class="sep"></div>
  <button data-t="n" onclick="go('n')"><i data-i="note" data-s="18"></i>Catatan Developer</button>
+ <button type="button" onclick="tourWelcome29(1)" title="Tur singkat cara memakai booq.id"><i data-i="help" data-s="18"></i>Tur aplikasi</button>
  <div class="rail-foot"><div id="rail_me"></div><div class="rv" id="rail_v"></div></div>
 </aside>
 <header class="sticky z-30 flex items-center justify-between px-4 py-3" style="top:env(safe-area-inset-top,0px);background:color-mix(in srgb,var(--bg) 70%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)">
@@ -294,17 +296,17 @@ table.rk-l td .inp.ti{border-color:transparent;background:transparent;padding:4p
 <nav id="nav" class="fixed bottom-0 inset-x-0 z-30 flex" style="background:color-mix(in srgb,var(--cd) 78%,transparent);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom,0px)">
  <button class="nv" data-t="h" onclick="go('h')"><span><i data-i="home" data-s="21"></i></span>Beranda</button>
  <button class="nv" data-t="t" onclick="go('t')"><span><i data-i="file" data-s="21"></i></span>Transaksi</button>
+ <button class="nv nvc" type="button" onclick="cam27()" aria-label="Jepret struk" title="Jepret struk — foto langsung dibaca"><span><i data-i="cam" data-s="24"></i></span>Jepret</button>
  <button class="nv" data-t="b" onclick="go('b')"><span><i data-i="cal" data-s="21"></i></span>Tagihan</button>
- <button class="nv" data-t="more" onclick="moreSheet()"><span><i data-i="table" data-s="21"></i></span>Lainnya</button>
- <button class="nv" data-t="m" onclick="go('m')"><span><i data-i="sliders" data-s="21"></i></span>Kelola</button>
+ <button class="nv" data-t="more" onclick="moreSheet()"><span><i data-i="grid" data-s="21"></i></span>Lainnya</button>
 </nav>
 <div id="m"></div>
 <div id="ts" class="fixed left-1/2 z-50 text-white text-sm rounded-full px-4 py-2" style="transform:translateX(-50%);bottom:calc(140px + env(safe-area-inset-bottom,0px));background:#111827;opacity:0;transition:opacity .3s;pointer-events:none"></div>
 <script>
 /* ===== KONFIGURASI ===== */
 const API_URL = "https://vfryxascchrmfikjpoxd.supabase.co/functions/v1/hyper-service"; // Supabase Edge Function (versi KartuKu)
-const APP_VERSION = "kartuku-sb 2026.11.28"; // dipakai widget Catatan dev, sw.js (nama cache) & server — satu sumber versi (standar F13)
-const BUILD_AT = "2026-11-30T04:51:36.747Z"; // diisi build.mjs
+const APP_VERSION = "kartuku-sb 2026.11.29"; // dipakai widget Catatan dev, sw.js (nama cache) & server — satu sumber versi (standar F13)
+const BUILD_AT = "2026-11-30T05:23:32.135Z"; // diisi build.mjs
 const GCID = "GANTI_DENGAN_GOOGLE_CLIENT_ID.apps.googleusercontent.com"; // OAuth Web Client ID (sama dengan Script Property GOOGLE_CLIENT_ID)
 // Autentikasi: login email + password -> token sesi disimpan di localStorage (kunci "SESSION_TOKEN"). Tidak ada rahasia di file ini.
 
@@ -321,6 +323,8 @@ function dg(sh){const h=sh.querySelector('.gh'),ov=sh.parentNode;let y0=0,dy=0,o
 function mo(h,w){$('#m').innerHTML=`<div class="ov" onclick="if(event.target==this)cm()"><div class="sh2 cd ${w||''}"><div class="gh"><div class="grab"></div></div>${h}</div></div>`;dg($('#m .sh2'));requestAnimationFrame(()=>requestAnimationFrame(()=>{const o=$('#m .ov');o&&o.classList.add('sh')}))}
 function cm(){const o=$('#m .ov');if(o){o.classList.remove('sh');setTimeout(()=>{const x=$('#m .ov');if(x&&!x.classList.contains('sh'))$('#m').innerHTML=''},300)}}
 function toast(m){const e=$('#ts');e.textContent=m;e.style.opacity=1;setTimeout(()=>e.style.opacity=0,2400)}
+// 2026.11.29: ikon menu bawah (kamera tengah, Lainnya) & tur aplikasi
+Object.assign(P, { cam: '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3.5"/>', grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>', help: '<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>', shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/>' });
 /* ===== UTIL ===== */
 const $=s=>document.querySelector(s),E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const uuid=()=>crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c=='x'?r:r&3|8).toString(16)});
@@ -1169,13 +1173,14 @@ Object.assign(P,{zin:'<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/><
  * TAMBAHAN booq.id: sidebar menu, Rekap Tagihan (1 halaman besar),
  * Catatan Developer (alur goodang.id), pengaturan API key Gemini.
  * ===================================================================== */
-const PAGE_NAME = { h: 'beranda', t: 'transaksi', b: 'tagihan', r: 'rekap-tagihan', m: 'kelola', n: 'catatan-dev' };
-const PAGE_LABEL = { h: 'Beranda', t: 'Transaksi', b: 'Tagihan', r: 'Rekap Tagihan', m: 'Kelola', n: 'Catatan Developer' };
+// 2026.11.29 (DN-261128-133530-112): peta halaman lengkap (dulu Rekening/Cicilan/SnK tercatat "web:a" & judul kosong) + judul memuat jendela yang terbuka
+const PAGE_NAME = { h: 'beranda', t: 'transaksi', b: 'tagihan', r: 'rekap-tagihan', a: 'rekening', c: 'cicilan', q: 'snk-benefit', x: 'cari-promo', m: 'kelola', n: 'catatan-dev' };
+const PAGE_LABEL = { h: 'Beranda', t: 'Transaksi', b: 'Tagihan', r: 'Rekap Tagihan', a: 'Rekening', c: 'Cicilan', q: 'SnK & Benefit', x: 'Cari Promo', m: 'Kelola', n: 'Catatan Developer' };
 const SEG_NAME = { c: 'kartu', d: 'dompet', k: 'kategori', p: 'pintar', s: 'pengaturan' };
 const pageKey = () => 'web:' + (PAGE_NAME[tab] || tab) + (tab == 'm' ? '/' + (SEG_NAME[G] || G) : '');
-const pageTitle = () => 'KartuKu ' + (PAGE_LABEL[tab] || '') + (tab == 'm' ? ' · ' + (SEG_NAME[G] || '') : '');
+const pageTitle = () => { const d = typeof dnDlg28 == 'function' ? dnDlg28() : ''; return (PAGE_LABEL[tab] || tab) + (tab == 'm' ? ' › ' + (SEG_NAME[G] || G) : '') + (d ? ' › ' + d : ''); };
 function railSync() {
-  document.querySelectorAll('#rail [data-t],.nv[data-t]').forEach(b => { const on = b.dataset.t == tab; b.classList.toggle('on', on); on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); });
+  document.querySelectorAll('#rail [data-t],.nv[data-t]').forEach(b => { const on = b.dataset.t == tab || (b.dataset.t == 'more' && !['h', 't', 'b'].includes(tab)); /* 2026.11.29: menu lain → "Lainnya" aktif */ b.classList.toggle('on', on); on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); });
   const me = $('#rail_me'); if (me) me.innerHTML = ME ? `<div class="rm-n">${E(ME.name || '')}</div><div class="rm-e">${E(ME.email || '')}</div>` : '';
   dnFab();
 }
@@ -1328,7 +1333,7 @@ function dnNew(edit) {
   if (edit) DN.e = { ...edit }; DN.cur = edit ? DN.e : DN.d;
   const d = DN.cur, chips = (o, k) => Object.keys(o).map(v => `<button type="button" class="dn-chip ${d[k] == v ? 'on' : ''}" onclick="dnSetD('${k}','${v}',this)">${o[v]}</button>`).join('');
   dnModal(`<div class="dn-hd"><h3>${ic('note', 18)} ${edit ? 'Edit ' + E(edit.Code) : 'Catatan Developer'}</h3><button class="dn-x" onclick="dnClose()" aria-label="Tutup">${ic('x', 18)}</button></div>
-   <div class="dn-meta"><code>${E(d.Page)}</code><span>${E(APP_VERSION)}</span></div>
+   <div class="dn-meta" title="Halaman tempat catatan ini dikirim — tercatat otomatis"><span>${ic('pin', 13)} Dari: <b>${E(d.Page_Title || d.Page)}</b></span><span>${E(APP_VERSION)}</span></div>
    <p class="dn-lb">Jenis</p><div class="dn-chips" data-k="Kind">${chips(DNK, 'Kind')}</div>
    <p class="dn-lb">Prioritas</p><div class="dn-chips" data-k="Priority">${chips(DNP, 'Priority')}</div>
    <p class="dn-lb">Catatan (apa yang salah / apa yang diinginkan)</p><textarea id="dn_t" class="dn-ta" rows="5" placeholder="Contoh: Total tagihan BCA tertulis Rp 5,6 jt padahal di PDF Rp 5,2 jt" oninput="${edit ? '' : 'DN.d.Text=this.value'}">${E(d.Text)}</textarea>
@@ -1438,7 +1443,7 @@ async function dnResSave(id) { const v = $('#dn_r').value.trim(); try { await ca
 async function dnDel(id) { const n = DN.list.find(x => x.ID == id); if (!n || !(await askSure('Catatan ' + E(n.Code) + ' akan dihapus.', { title: 'Hapus catatan?', yes: 'Ya, hapus' }))) return; try { await call('api_deleteDevNote', [uuid(), id]); DN.list = DN.list.filter(x => x.ID != id); render(); toast('Dihapus'); } catch (e) { toast(e.message); } }
 function dnToggleW() { try { localStorage.setItem('kk_dn_hide', dnHidden() ? '0' : '1'); } catch (e) { } dnFab(); render(); }
 // 2026.11.28 (standar R05): konteks bawaan TIDAK lagi konstanta usang — diisi build.mjs dari docs/CONTEXT.md (satu sumber).
-const KONTEKS_MD = "# 🧠 KONTEKS MEMORI — booq.id · KartuKu (myWallet)\n_Dibangun otomatis dari `docs/CONTEXT.md` saat build · versi aplikasi: **kartuku-sb 2026.11.28** · dibuat 2026-11-30. Konteks lengkap + log rilis: `KONTEKS-BOOQ.md`. Standar lintas app: kit `arsitek-hermawan-kit` (02-STANDAR.md)._\n\n## Pemilik & cara kerja\n- Hermawan (Waterground Coffee, Indonesia). Bahasa Indonesia. Tidak paham coding/deploy/akuntansi → langkah sangat rinci (klik apa, di mana, tanda berhasil).\n- Output: **file lengkap siap Replace-All** (unduhan). Laporan: tiap ID Catatan Dev + lokasi `Menu › Submenu`, pisahkan SUDAH/BELUM diuji, CHECKLIST deploy bernomor.\n- Prinsip: lokal dulu kirim sekali · layar minim teks (penjelasan di hover) · ikon SVG bukan emoji · fitur lama tidak boleh hilang · login tetap email+password+Google (K-001) · uang `Rp 1,250,000,-` (K-002).\n\n## Aplikasi\n- Keuangan pribadi: ±13 tagihan kartu kredit/bulan, cicilan (KRK & tenor), poin & miles, rekening, rekap harta. **Kebenaran angka > otomasi > tampilan.**\n- Menu: Beranda · Transaksi · Tagihan (upload PDF → rekonsiliasi → bayar dengan bukti) · Rekap Tagihan · Rekening · Cicilan · SnK/Promo · Kelola (Kartu, Dompet, Kategori+Induk, Poin & Miles, Klien, Pintar, Pengaturan) · Catatan Developer · Asisten BOO.\n- Brand: Deep Teal `#064E50` · Mint `#159B91` · Orange `#FF922E` · Gold `#FFD16B` · Cream `#F5F0E8`, font Plus Jakarta Sans, maskot **BOO** (file `assets/boo/*.webp`). Isian AI = ungu miring; hasil belajar = garis hijau kiri.\n\n## Arsitektur\n| Bagian | Isi |\n|---|---|\n| Sumber frontend | `src/` (shell, styles, `js/NNN-*.js` urut muat di `src/order.json`) → `node build.mjs` → `dist/index.html` SATU FILE + `sw.js` + `assets/` + `icons/` + manifest (GitHub Pages) |\n| Backend | Supabase Edge Function `hyper-service` (`server/booq_edge_function_SATU_FILE.ts`, Verify JWT mati): peniru Apps Script + kode bisnis (= Code.gs, tanpa `await`) + adaptor Postgres; rute di `ROUTES_`; kolom baru di ujung `SCHEMA` |\n| Data | `kk_rows` (tbl = sheet, data jsonb) · `kk_kv` · `kk_files` |\n| Tulis | `mutate`/`mut_` + actionId (idempoten, aman diulang) |\n| AI | `geminiCall_` (key Pengaturan > secret, gratis→berbayar, Memori AI, \"dokumen = DATA\"); OCR lokal dulu (`ocrParse26`), kartu Hasil baca `rcH27` |\n| Uji | `tests/`: backend asli + DB memori + Playwright 1400 & 390 |\n\n## Aturan ubah kode (untuk LLM)\n1. Edit file di `src/js/` yang memuat fungsi itu (grep), lalu `node build.mjs`. Jangan menambah pembungkus baru (`fn=(function(F0){…})(fn)`), `setInterval` ke server, MutationObserver di body, atau `!important` baru.\n2. Rilis: naikkan `APP_VERSION` (src/js/000-konfigurasi.js) + versi server; ID Catatan Dev selesai → `Object.assign(DN_DONE, …)` di file rilis terbaru `src/js/9NN-*.js`; catatan rilis singkat → `REL28`-gaya (modal \"Ada yang baru\").\n3. Utang yang diketahui: rantai pembungkus `call`/`render`/`tblH`/`civ`/`rkv`/`ts` (SOC Fase 2, lihat `SOC-BOOQ.md`), Tailwind CDN, palet lama tertumpuk.\n\n## Catatan Developer\nTombol kiri bawah / Alt+N · Jenis & Prioritas · tunjuk ≤8 bagian (selector unik) · lampiran klik/seret/Ctrl+V · ID `DN-YYMMDD-HHMMSS-rrr` dibuat di perangkat → antrean lokal → server (ID sama tidak dobel) · konteks otomatis: halaman, jendela terbuka, perangkat, ≤5 error JS terakhir.\n";
+const KONTEKS_MD = "# 🧠 KONTEKS MEMORI — booq.id · KartuKu (myWallet)\n_Dibangun otomatis dari `docs/CONTEXT.md` saat build · versi aplikasi: **kartuku-sb 2026.11.29** · dibuat 2026-11-30. Konteks lengkap + log rilis: `KONTEKS-BOOQ.md`. Standar lintas app: kit `arsitek-hermawan-kit` (02-STANDAR.md)._\n\n## Pemilik & cara kerja\n- Hermawan (Waterground Coffee, Indonesia). Bahasa Indonesia. Tidak paham coding/deploy/akuntansi → langkah sangat rinci (klik apa, di mana, tanda berhasil).\n- Output: **file lengkap siap Replace-All** (unduhan). Laporan: tiap ID Catatan Dev + lokasi `Menu › Submenu`, pisahkan SUDAH/BELUM diuji, CHECKLIST deploy bernomor.\n- Prinsip: lokal dulu kirim sekali · layar minim teks (penjelasan di hover) · ikon SVG bukan emoji · fitur lama tidak boleh hilang · login tetap email+password+Google (K-001) · uang `Rp 1,250,000,-` (K-002).\n\n## Aplikasi\n- Keuangan pribadi: ±13 tagihan kartu kredit/bulan, cicilan (KRK & tenor), poin & miles, rekening, rekap harta. **Kebenaran angka > otomasi > tampilan.**\n- Menu: Beranda · Transaksi · Tagihan (upload PDF → rekonsiliasi → bayar dengan bukti) · Rekap Tagihan · Rekening · Cicilan · SnK/Promo · Kelola (Kartu, Dompet, Kategori+Induk, Poin & Miles, Klien, Pintar, Pengaturan) · Catatan Developer · Asisten BOO.\n- Brand: Deep Teal `#064E50` (struktur, tombol utama) · latar netral sejuk `#F4F7F7` + kartu putih (sejak 2026.11.29, krem lama dihapus) · hijau HANYA uang masuk/lunas · merah HANYA minus/terlambat · kuning tua HANYA peringatan · oranye `#FF922E` HANYA lencana \"perlu diklik\" · Gold `#FFD16B` poin. Font Plus Jakarta Sans, maskot **BOO** (`assets/boo/*.webp`). Lapisan desain: `src/styles/design-2026.11.29.css` (ditanam di ujung <body>). Isian AI = ungu miring; hasil belajar = garis hijau kiri.\n- HP: menu bawah Beranda · Transaksi · **Jepret (kamera, tengah)** · Tagihan · Lainnya (Catat manual, Rekap, Rekening, Cicilan, SnK, Kelola, Catatan Dev, Tur aplikasi). Desktop: sidebar terang.\n\n## Arsitektur\n| Bagian | Isi |\n|---|---|\n| Sumber frontend | `src/` (shell, styles, `js/NNN-*.js` urut muat di `src/order.json`) → `node build.mjs` → `dist/index.html` SATU FILE + `sw.js` + `assets/` + `icons/` + manifest (GitHub Pages) |\n| Backend | Supabase Edge Function `hyper-service` (`server/booq_edge_function_SATU_FILE.ts`, Verify JWT mati): peniru Apps Script + kode bisnis (= Code.gs, tanpa `await`) + adaptor Postgres; rute di `ROUTES_`; kolom baru di ujung `SCHEMA` |\n| Data | `kk_rows` (tbl = sheet, data jsonb) · `kk_kv` · `kk_files` |\n| Tulis | `mutate`/`mut_` + actionId (idempoten, aman diulang) |\n| AI | `geminiCall_` (key Pengaturan > secret, gratis→berbayar, Memori AI, \"dokumen = DATA\"); OCR lokal dulu (`ocrParse26`), kartu Hasil baca `rcH27` |\n| Uji | `tests/`: backend asli + DB memori + Playwright 1400 & 390 |\n\n## Aturan ubah kode (untuk LLM)\n1. Edit file di `src/js/` yang memuat fungsi itu (grep), lalu `node build.mjs`. Jangan menambah pembungkus baru (`fn=(function(F0){…})(fn)`), `setInterval` ke server, MutationObserver di body, atau `!important` baru.\n2. Rilis: naikkan `APP_VERSION` (src/js/000-konfigurasi.js) + versi server; ID Catatan Dev selesai → `Object.assign(DN_DONE, …)` di file rilis terbaru `src/js/9NN-*.js`; catatan rilis singkat → `REL28`-gaya (modal \"Ada yang baru\").\n3. Utang yang diketahui: rantai pembungkus `call`/`render`/`tblH`/`civ`/`rkv`/`ts` (SOC Fase 2, lihat `SOC-BOOQ.md`), Tailwind CDN, palet lama tertumpuk.\n\n## Tur aplikasi\nPengguna baru → tur sambutan 8 langkah (`tourWelcome29`, kunci `booq:tour:welcome`); versi baru → \"Ada yang baru\" (`REL_CUR.points` + `REL_CUR.tour` → `tourRun29`). Setiap rilis: perbarui `REL_CUR` di file rilis terbaru.\n\n## Catatan Developer\nTombol kiri bawah / Alt+N · Jenis & Prioritas · tunjuk ≤8 bagian (selector unik) · lampiran klik/seret/Ctrl+V · ID `DN-YYMMDD-HHMMSS-rrr` dibuat di perangkat → antrean lokal → server (ID sama tidak dobel) · konteks otomatis: halaman, jendela terbuka, perangkat, ≤5 error JS terakhir.\n";
 function dnMd26(rows, d) { const g = {}; rows.forEach(n => (g[n.Page || '(tanpa halaman)'] = g[n.Page || '(tanpa halaman)'] || []).push(n));
     return `# Permintaan Pengembangan — booq.id KartuKu\n_Diunduh ${dnDate(d.toISOString())} · versi aplikasi ${APP_VERSION} · ${rows.length} catatan (filter: ${({ OPENISH: 'terbuka', ALL: 'semua' })[DN.f.st] || DNS[DN.f.st]}${DN.f.page ? ', halaman ' + DN.f.page : ''})_\n\nTolong kerjakan catatan di bawah dan sebutkan ID-nya di laporan.\n\n` + Object.keys(g).map(p => `## ${p}\n\n` + g[p].map(n => `### ${n.Code} · ${DNK[n.Kind] || 'Lainnya'} · Prioritas ${DNP[n.Priority] || 'Sedang'} · ${DNS[dnSt(n.Status)]}\n${n.Text}\n${dnEls26(n).map(x => `- Elemen: \`${x.el}\`${x.tx ? ` (teks: "${x.tx}")` : ''}\n`).join('')}${dnFiles26(n).map(f => `- Lampiran: lampiran/${n.Code}_${String(f.name || 'berkas').replace(/[^\w.\-]/g, '_')} (${f.mime || '-'}, ${Math.max(1, Math.round((+f.size || 0) / 1024))} KB)\n`).join('')}${dnEnvMd28(n)}- Halaman: ${n.Page_Title || n.Page || '-'}${dnEnvTail28(n)}\n- Dicatat: ${dnDate(n.Created_At)} · versi ${n.Version || '-'}\n${n.Resolution ? `- Penyelesaian: ${n.Resolution}\n` : ''}`).join('\n')).join('\n') + '\n\n---\n\n' + KONTEKS_MD; }; // 2026.11.28 (F6): Konteks Memori ikut di .md, dari docs/CONTEXT.md
 function dnDl(kind) {
@@ -1992,7 +1997,7 @@ setTimeout(()=>{if(loaded&&ME)dnAutoOnce()},4000);
 /* =====================================================================
    kartuku-sb 2026.10.31 (bagian 2) — 16 catatan baru 27 Okt
    ===================================================================== */
-Object.assign(PAGE_LABEL,{a:'Rekening',c:'Cicilan',q:'SnK & Benefit'});
+/* 2026.11.29: dipindah ke PAGE_NAME/PAGE_LABEL (018) */
 /* ---------- DN-261027-013742-558 / DN-261027-021836-975: pustaka ikon kategori + kata kunci + AI ---------- */
 Object.assign(P,{
 house:'<path d="M3 10l9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',hammer:'<path d="m15 12-8.4 8.4a2 2 0 0 1-2.8-2.8L12.2 9.2"/><path d="M17.6 6.4 20 8.8l-3 3-5.4-5.4 3-3z"/>',
@@ -2189,7 +2194,7 @@ tlist=function(){const r=tFilt(),ex=r.filter(x=>(x.Kind||'EXPENSE')=='EXPENSE').
  <div class="mu text-xs mb-1">${r.length} transaksi${r.length>600?' (600 ditampilkan — persempit filter)':''}</div><div class="space-y-2">${rows||'<p class="mu text-center py-8">Tidak ada hasil.</p>'}</div>`};
 
 /* ---------- menu Lainnya (mobile) ---------- */
-function moreSheet(){mo(`<h3 class="font-extrabold text-xl">Menu lainnya</h3><div class="fab-o">${[['r','table','Rekap Tagihan','Satu halaman besar semua tagihan'],['a','wallet','Rekening','Upload CSV mutasi, kelola nomor rekening'],['c','repeat','Cicilan','Cicilan berjalan, sudah dibayar & riwayat'],['q','okc','SnK & Benefit','Syarat cashback / miles per kartu'],['n','note','Catatan Developer','Permintaan pengembangan']].map(([t,i,l,d])=>`<button type="button" class="fab-b" onclick="cm();go('${t}')"><span class="ico">${ic(i,20)}</span><span><b>${l}</b><span class="t">${d}</span></span></button>`).join('')}</div><button class="bg2 w-full mt-3" onclick="cm()">Tutup</button>`)}
+function moreSheet(){mo(`<h3 class="font-extrabold text-xl">Menu lainnya</h3><div class="fab-o"><button type="button" class="fab-b" onclick="cm();fabSheet()"><span class="ico">${ic('plus',20)}</span><span><b>Catat transaksi</b><span class="t">Manual, dari file, atau tempel teks</span></span></button>${[['r','table','Rekap Tagihan','Satu halaman besar semua tagihan'],['m','sliders','Kelola','Kartu, dompet, kategori & pengaturan'],['a','wallet','Rekening','Upload CSV mutasi, kelola nomor rekening'],['c','repeat','Cicilan','Cicilan berjalan, sudah dibayar & riwayat'],['q','okc','SnK & Benefit','Syarat cashback / miles per kartu'],['n','note','Catatan Developer','Permintaan pengembangan']].map(([t,i,l,d])=>`<button type="button" class="fab-b" onclick="cm();go('${t}')"><span class="ico">${ic(i,20)}</span><span><b>${l}</b><span class="t">${d}</span></span></button>`).join('')}</div><button class="bg2 w-full mt-3" onclick="cm();tourWelcome29(1)">${ic('help',15)} Tur aplikasi</button><button class="bg2 w-full mt-2" onclick="cm()">Tutup</button>`)}
 async function ensureAll(){if(S.txAll||S.txAllL)return;S.txAllL=1;try{S.tx=(await call('api_getTransactions',[{}])).transactions;S.txAll=1}catch(e){toast(e.message)}S.txAllL=0;if(['c','q','a'].includes(tab))render()}
 
 /* ---------- DN-261027-010308-863 / DN-261027-015109-656: modul Rekening — banyak rekening, upload CSV, lacak perpindahan uang ---------- */
@@ -2769,7 +2774,7 @@ async function lnPayS(){if(!LZ||LZ.busy)return;const L=loans().slice(),l={...L[L
 async function lnPayDel(){if(!LZ||LZ.j==null)return;const l0=loans()[LZ.i],p=l0.pays[LZ.j];if(!await askSure(`Pembayaran ${fdd(p.date)} sebesar <b>${rp(p.amount)}</b> dihapus dari riwayat.`,{title:'Hapus pembayaran?',yes:'Ya, hapus'}))return;
  const L=loans().slice(),l={...L[LZ.i]};l.pays=(l.pays||[]).slice();l.pays.splice(LZ.j,1);const I=lnInfo(l);if(l.status=='DONE'&&I.goal&&I.paid<I.goal)l.status='ACTIVE';L[LZ.i]=l;try{await saveLists({loans:L});lzEnd();cm();render();toast('Pembayaran dihapus')}catch(e){toast(e.message)}}
 
-Object.assign(PAGE_LABEL,{c:'Cicilan',a:'Rekening',q:'SnK & Benefit'});
+/* 2026.11.29: dipindah ke PAGE_NAME/PAGE_LABEL (018) */
 Object.assign(DN_DONE,{
 'DN-261027-080545-684':['kartuku-sb 2026.11.01','Font baru Inter (lebih profesional, angka tabular) + ukuran tulisan lebih ringkas; pilihan font & ukuran di Kelola → Pengaturan → Tampilan.'],
 'DN-261027-080302-982':['kartuku-sb 2026.11.01','Input barang s.d. Qty dihapus. Diganti tombol "Rincian & bukti": no. invoice · keterangan belanja · nominal + upload bukti/struk (bisa banyak foto, langsung tersimpan di database).'],
@@ -4272,7 +4277,7 @@ new MutationObserver(()=>{document.querySelectorAll('.sx:not([data-b])').forEach
 (function(){const MS=moreSheet;moreSheet=function(){MS.apply(this,arguments);const L=[...document.querySelectorAll('#m .fab-o > *')],a=L.find(x=>/Rekening/.test(x.textContent));if(!a)return;
  const mk=(lbl,sub,icn,js)=>{const k=a.cloneNode(true);k.innerHTML=k.innerHTML.replace('Rekening',lbl).replace(/Upload CSV[^<]*/,sub);const s=k.querySelector('svg');if(s)s.outerHTML=ic(icn,20);k.setAttribute('onclick',js);return k};
  const k1=mk('Kartu Kredit','Kartu, limit, konteks & SnK','card',"cm();G='c';tab='m';render()"),k2=mk('Cari Promo','Nonton, dinner, cashback di semua kartu & rekening','search',"cm();go('x')");a.after(k1);k1.after(k2)}})();
-Object.assign(PAGE_NAME,{x:'cari-promo'});Object.assign(PAGE_LABEL,{x:'Cari Promo'});
+/* 2026.11.29: dipindah ke PAGE_NAME/PAGE_LABEL (018) */
 
 /* ---------- DN-261029-223315-902 / 261028-221422-133: tanggal cetak & jatuh tempo tidak wajib — dipelajari dari tagihan (rentang tanggal) ---------- */
 const dayTxt=(x,f)=>{const src=f=='sd'?x.Sd_Src:x.Dd_Src,v=f=='sd'?x.Statement_Date:x.Due_Date,rg=(x.Day_Range||{})[f];const r=rg?(rg[0]==rg[1]?rg[0]:rg[0]+'–'+rg[1]):'';
@@ -9875,7 +9880,7 @@ bkPop18=function(anchor,b){bkPopX18();const g=bkList18().find(z=>z.b==b);if(!g)r
  BKP18.a=anchor};
 
 /* ---------- sidebar & header: logo BOO + tulisan BOOQ.ID ---------- */
-function brand19(){const b=document.querySelector('.rail .brand');if(b&&b.dataset.b19!='1'){b.dataset.b19='1';b.dataset.b18='1';b.innerHTML=`<img class="bl18" src="${BOO18.logo}" alt="booq.id"><span><img class="wmi19" src="${WM19['wordmark-white']}" alt="BOOQ.ID"><span class="wsub19">KartuKu · dompet pribadi</span></span>`}
+function brand19(){const b=document.querySelector('.rail .brand');if(b&&b.dataset.b19!='1'){b.dataset.b19='1';b.dataset.b18='1';b.innerHTML=`<img class="bl18" src="${BOO18.logo}" alt="booq.id"><span><img class="wmi19" src="${WM19['wordmark-teal']}" alt="BOOQ.ID"><span class="wsub19">KartuKu · dompet pribadi</span></span>`}
  const h=document.querySelector('.hbrand');if(h&&h.dataset.b19!='1'){h.dataset.b19='1';h.dataset.b18='1';h.innerHTML=`<b class="flex items-center gap-2"><img class="bl18" src="${BOO18.logo}" alt=""><img class="wmi19" src="${WM19['wordmark-teal']}" alt="BOOQ.ID"></b>`}}
 brand19();brand18=function(){brand19()};
 
@@ -12394,8 +12399,8 @@ try{UIP25.keys.push('kk_boo26')}catch(e){}
 const booPg26=()=>tab=='q'?'SNK':'APP';
 function booMount26(){if(!loaded)return;let a=$('#boo26');if(!a){a=document.createElement('aside');a.id='boo26';a.className='boo26';a.setAttribute('aria-label','BOO asisten keuangan');document.body.appendChild(a);
   const z=document.createElement('div');z.className='bz26';document.body.appendChild(z);const b=document.createElement('button');b.type='button';b.className='bt26';b.setAttribute('aria-label','Buka BOO');b.innerHTML=boo18('happy',26)||ic('ai',18);document.body.appendChild(b);
-  z.addEventListener('mouseenter',()=>booOpen26(1));b.addEventListener('mouseenter',()=>{if(innerWidth>=900)booOpen26(1)});b.addEventListener('click',()=>booOpen26(1));
-  a.addEventListener('mouseleave',()=>{if(BOO26.pin||innerWidth<900)return;clearTimeout(BOO26.t);BOO26.t=setTimeout(()=>{const f=document.activeElement;if(a.contains(f)&&f.tagName=='TEXTAREA'&&f.value.trim())return;if(chS21(booPg26()).busy)return;booOpen26(0)},450)});
+  b.addEventListener('click',()=>booOpen26(BOO26.open?0:1)); /* 2026.11.29 (DN-261128-133205-656): BOO dibuka dengan KLIK (bukan hover); klik lagi / Esc / klik di luar = tutup */
+  /* 2026.11.29 (656): tutup otomatis saat kursor pergi dihapus — panel tetap terbuka sampai ditutup */
   a.addEventListener('mouseenter',()=>clearTimeout(BOO26.t))}
  const pg=booPg26();if(BOO26.pg!=pg||!a.querySelector('.ch21')){BOO26.pg=pg;a.innerHTML=`<div class="bh">${boo18('idea',30)}<div><b>BOO</b><small>${pg=='SNK'?'konsultan kartu · promo & benefit':'asisten keuangan pribadimu · '+E(pgName26())}</small></div><span class="sp"></span><button type="button" data-bclr26="1" data-tip="Obrolan baru">${ic('plus',15)}</button><button type="button" class="pn26${BOO26.pin?' on':''}" data-bpin26="1" data-tip="${BOO26.pin?'Lepas kunci (otomatis menutup)':'Kunci agar tetap terbuka'}">${ic(BOO26.pin?'pin26':'unpin26',15)}</button><button type="button" data-bx26="1" aria-label="Tutup">${ic('x',15)}</button></div><div class="bb26">${chH21(pg)}</div>`;booActs26()}
  else{const s=a.querySelector('.bh small');if(s&&pg!='SNK')s.textContent='asisten keuangan pribadimu · '+pgName26()}
@@ -12937,7 +12942,7 @@ render=(function(R0){return function(){const r=R0.apply(this,arguments);try{if(t
   const w=document.createElement('div');w.className='ac27';bt.replaceWith(w);w.appendChild(bt);w.insertAdjacentHTML('beforeend',`<button type="button" class="nb27" data-nb27="${E(m[1])}|${E(m[2])}">Tidak ada tagihan</button>`)})}catch(e){}return r}})(render);
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-nb27]');if(!b)return;e.stopPropagation();e.preventDefault();const [cid,per]=b.dataset.nb27.split('|');nbSet15(cid,per||TODAY().slice(0,7))},true);
 /* BOO: tutup bila kursor meninggalkan tombol tanpa masuk ke panel */
-document.addEventListener('mouseout',e=>{const b=e.target.closest&&e.target.closest('.bt26');if(!b||innerWidth<900||BOO26.pin)return;const to=e.relatedTarget;if(to&&(b.contains(to)||(to.closest&&to.closest('#boo26'))))return;clearTimeout(BOO26.t);BOO26.t=setTimeout(()=>{const a=$('#boo26');if(a&&!a.matches(':hover')&&!chS21(booPg26()).busy)booOpen26(0)},500)},true);
+/* 2026.11.29 (DN-261128-133205-656): BOO tidak lagi buka/tutup lewat hover — lihat booMount26 (klik) & booKey29 (Esc / klik di luar) */
 
 /* =====================================================================
    SATU tampilan "Hasil baca" untuk semua bukti (Catat, Rincian & bukti, Bayar tagihan) — DN-261123-191044-470 · 261125-110955-587 · 261125-100521-585
@@ -13131,24 +13136,14 @@ Object.assign(DN_DONE,Object.fromEntries([
  * Modul baru ditulis sebagai fungsi biasa (tanpa pembungkus), siap dipindah ke src/core & src/ui saat SOC Fase 2.
  * ===================================================================== */
 
-/* ---------- F13 Versi: "Ada yang baru" sekali per versi ---------- */
-const REL28 = {
-  version: 'kartuku-sb 2026.11.28',
-  points: [
-    'Aplikasi kini bisa dibuka walau sinyal hilang — tampil data terakhir, ada tanda "Offline".',
-    'Gambar BOO & logo dimuat sebagai file tersimpan: halaman ±300 KB lebih ringan, buka ulang lebih cepat.',
-    'Catatan Developer otomatis menyertakan perangkat, jendela yang terbuka, dan error terakhir.',
-    'Unduhan Konteks Memori selalu sesuai versi aplikasi terbaru.'
-  ]
-};
+/* ---------- F13 Versi: sekali per versi ----------
+   2026.11.29: pengguna baru → tur sambutan; pengguna lama → "Ada yang baru" (REL_CUR + tur fitur baru) — lihat src/js/901-rilis-2026.11.29.js */
 const LSV28 = 'booq:lastSeenVersion';
 function relNew28() {
   let last = ''; try { last = localStorage.getItem(LSV28) || ''; localStorage.setItem(LSV28, APP_VERSION); } catch (e) { return; }
-  if (!last || last === APP_VERSION || REL28.version !== APP_VERSION || $('#m').innerHTML.trim()) return;
-  const n = Object.values(typeof DN_DONE == 'object' ? DN_DONE : {}).filter(v => v && v[0] === APP_VERSION).length;
-  mo(`<div class="rn28"><div class="rn28-h">${typeof boo18 == 'function' ? boo18('celebrate', 56) : ''}<div><div class="rn28-t">Ada yang baru</div><div class="rn28-v">${E(APP_VERSION)}</div></div><button class="bg2" onclick="cm()" aria-label="Tutup">${ic('x', 16)}</button></div>
-  <ul>${REL28.points.slice(0, 5).map(p => `<li>${E(p)}</li>`).join('')}</ul>
-  <div class="rn28-f">${n ? `<button class="bg2" onclick="cm();go('n')">Lihat ${n} catatan selesai</button>` : ''}<span style="flex:1"></span><button class="bt" onclick="cm()">Oke</button></div></div>`);
+  if ($('#m').innerHTML.trim()) return;
+  if (!last) { tourWelcome29(); return; }
+  if (last !== APP_VERSION && typeof REL_CUR == 'object' && REL_CUR.version === APP_VERSION) relShow29(last);
 }
 
 /* ---------- F14 PWA: service worker + tanda offline ---------- */
@@ -13184,4 +13179,232 @@ addEventListener('load', () => { swReg28(); netMark28(); });
 .rn28-f{display:flex;gap:var(--s2);align-items:center}`;
   document.head.appendChild(st);
 })();
-</script></body></html>
+/* =====================================================================
+ * kartuku-sb 2026.11.29 — desain ulang (simple · clean · terpercaya) + tur aplikasi + 6 catatan developer
+ * Fungsi biasa tanpa pembungkus. Gaya: src/styles/design-2026.11.29.css (ditanam di ujung <body>).
+ * ===================================================================== */
+
+/* ---------- Tur aplikasi (DN-261128-133345-106) ----------
+   Pola: sorotan (spotlight) 1 bagian + kartu BOO berisi judul, 1–2 kalimat, titik progres, Lewati / Kembali / Lanjut.
+   - Pengguna baru  → tur sambutan 8 langkah (sekali; bisa diulang dari Lainnya / sidebar › Tur aplikasi).
+   - Pengguna lama  → saat versi baru: kartu "Ada yang baru" + tombol "Tunjukkan" = tur khusus fitur baru. */
+const TR29 = { s: null, i: 0, key: '', back: null };
+const TOURK29 = 'booq:tour:welcome';
+const isHP29 = () => innerWidth < 900;
+function tourEl29(sel) {
+  const L = [].concat(typeof sel == 'function' ? sel() : sel).filter(Boolean);
+  for (const q of L) { const els = typeof q == 'string' ? [...document.querySelectorAll(q)] : [q]; const e = els.find(x => x && x.isConnected && x.getClientRects().length && getComputedStyle(x).visibility != 'hidden'); if (e) return e; }
+  return null;
+}
+function tourBtn29(re) { return () => [...document.querySelectorAll('#v button,header button')].find(b => re.test(b.textContent || '') && b.getClientRects().length) || null; }
+function tourWelcomeSteps29() {
+  return [
+    { mood: 'happy', title: 'Selamat datang di booq.id', text: 'Teman keuangan pribadimu: kartu kredit, tagihan, dan cicilan di satu tempat. Tur singkat ini ±1 menit.' },
+    { tab: 'h', sel: '.kp7', mood: 'money', title: 'Ringkasan bulan ini', text: 'Pemasukan, pengeluaran, dan selisih dalam satu baris. Kotak teal = pengeluaran pribadimu. Ganti periode lewat tombol di atasnya.' },
+    { tab: 'h', sel: () => isHP29() ? '#nav .nvc' : [tourBtn29(/Catat/)()], mood: 'uploading', title: isHP29() ? 'Jepret struk' : 'Catat transaksi', text: isHP29() ? 'Tombol kamera di tengah: foto struk → booq membaca toko, tanggal, total, dan kartu. Kamu cukup cek lalu Simpan.' : 'Upload foto/PDF struk → booq membaca toko, tanggal, total, dan kartu. Kamu cukup cek lalu Simpan.' },
+    { tab: 't', sel: ['#v .ttw', '#v table', '#v .tx7', '#v'], mood: 'analyzing', title: 'Transaksi', text: 'Semua belanja tercatat di sini. Saring lewat judul kolom atau kotak cari; klik baris untuk melihat bukti.' },
+    { tab: 'b', sel: () => [tourBtn29(/Upload Tagihan/)(), '#v .gh9', '#v'], mood: 'idea', title: 'Tagihan kartu kredit', text: 'Upload PDF tagihan → booq mencocokkan tiap baris dengan transaksimu → bayar dengan bukti transfer.' },
+    { tab: 'r', sel: ['#v .sp26', '#v .rk24', '#v'], mood: 'goodjob', title: 'Rekap Tagihan', text: 'Siapa bayar berapa — Pribadi, Bisnis, Reimburse — per bulan. Seret transaksi antar kelompok bila perlu.' },
+    { tab: 'h', sel: '.bt26', mood: 'wink', title: 'Tanya BOO', text: 'Klik BOO untuk bertanya soal keuanganmu, misalnya "berapa belanja makan bulan ini?".' },
+    { tab: 'h', sel: ['#dnfab button', '#dnfab'], mood: 'thanks', title: 'Catatan Developer', text: 'Ada yang kurang pas? Tulis di sini (atau Alt+N). Halaman & bagian yang kamu tunjuk ikut tercatat.' }
+  ];
+}
+function tourWelcome29(force) { if (!force) { try { if (localStorage.getItem(TOURK29)) return false; } catch (e) { return false; } } tourRun29(tourWelcomeSteps29(), TOURK29); return true; }
+function tourRun29(steps, key) {
+  tourEnd29(true); if (!steps || !steps.length) return;
+  TR29.s = steps; TR29.i = 0; TR29.key = key || ''; TR29.back = tab;
+  const w = document.createElement('div'); w.id = 'tr29'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true');
+  w.innerHTML = '<div class="sp none"></div><div class="ring" hidden></div><div class="cd29"></div>'; document.body.appendChild(w);
+  addEventListener('resize', tourPos29); addEventListener('keydown', tourKey29, true);
+  tourShow29(0);
+}
+async function tourShow29(i) {
+  const s = TR29.s && TR29.s[i]; if (!s) return tourEnd29(); TR29.i = i;
+  if (s.tab && tab != s.tab) { cm(); go(s.tab); await new Promise(r => setTimeout(r, 650)); }
+  if (!TR29.s) return;
+  const el = s.sel ? tourEl29(s.sel) : null; TR29.el = el;
+  if (el) { el.scrollIntoView({ block: 'center', behavior: 'instant' in document.documentElement.style ? 'instant' : 'auto' }); }
+  const c = $('#tr29 .cd29'), n = TR29.s.length;
+  c.innerHTML = `<div class="hd">${typeof boo18 == 'function' ? boo18(s.mood || 'happy', 52) : ''}<div><div class="st">Langkah ${i + 1} dari ${n}</div><h4>${E(s.title)}</h4></div></div><p>${E(s.text)}</p>
+   <div class="ft"><div class="dots">${TR29.s.map((_, k) => `<i class="${k == i ? 'on' : ''}"></i>`).join('')}</div>${i < n - 1 ? '<button type="button" class="sk" data-a="end">Lewati</button>' : ''}${i ? '<button type="button" class="bk" data-a="prev">Kembali</button>' : ''}<button type="button" class="nx" data-a="next">${i < n - 1 ? 'Lanjut' : 'Selesai'}</button></div>`;
+  c.onclick = e => { const a = e.target.closest('[data-a]'); if (!a) return; a.dataset.a == 'next' ? tourShow29(i + 1) : a.dataset.a == 'prev' ? tourShow29(i - 1) : tourEnd29(); };
+  requestAnimationFrame(tourPos29); setTimeout(() => { const b = c.querySelector('.nx'); b && b.focus(); }, 60);
+}
+function tourPos29() {
+  const w = $('#tr29'); if (!w) return; const sp = w.querySelector('.sp'), rg = w.querySelector('.ring'), c = w.querySelector('.cd29'), el = TR29.el;
+  if (!el || !el.isConnected) { sp.className = 'sp none'; rg.hidden = true; c.classList.remove('top'); if (!isHP29()) Object.assign(c.style, { left: (innerWidth - c.offsetWidth) / 2 + 'px', top: Math.max(20, (innerHeight - c.offsetHeight) / 2) + 'px' }); return; }
+  const r = el.getBoundingClientRect(), pad = 6, x = Math.max(4, r.left - pad), y = Math.max(4, r.top - pad), wd = Math.min(innerWidth - 8, r.width + pad * 2), ht = Math.min(innerHeight - 8, r.height + pad * 2);
+  sp.className = 'sp'; Object.assign(sp.style, { left: x + 'px', top: y + 'px', width: wd + 'px', height: ht + 'px' }); rg.hidden = false; Object.assign(rg.style, { left: x - 2 + 'px', top: y - 2 + 'px', width: wd + 4 + 'px', height: ht + 4 + 'px' });
+  if (isHP29()) { c.classList.toggle('top', r.top + r.height / 2 > innerHeight * .55); c.style.left = ''; return; }
+  const cw = c.offsetWidth, ch = c.offsetHeight; let top = y + ht + 12, left = Math.min(Math.max(12, x), innerWidth - cw - 12);
+  if (top + ch > innerHeight - 12) top = y - ch - 12;
+  if (top < 12) { top = Math.min(Math.max(12, y), innerHeight - ch - 12); left = x + wd + 12 + cw < innerWidth ? x + wd + 12 : Math.max(12, x - cw - 12); }
+  Object.assign(c.style, { left: left + 'px', top: top + 'px' });
+}
+function tourKey29(e) { if (!TR29.s) return; if (e.key == 'Escape') { e.preventDefault(); e.stopPropagation(); tourEnd29(); } else if (e.key == 'ArrowRight') { e.preventDefault(); tourShow29(TR29.i + 1); } else if (e.key == 'ArrowLeft' && TR29.i) { e.preventDefault(); tourShow29(TR29.i - 1); } }
+function tourEnd29(silent) {
+  const w = $('#tr29'); if (w) w.remove(); removeEventListener('resize', tourPos29); removeEventListener('keydown', tourKey29, true);
+  if (!TR29.s) return; const key = TR29.key; TR29.s = null; TR29.el = null;
+  if (key) { try { localStorage.setItem(key, new Date().toISOString()); } catch (e) { } }
+  if (!silent && TR29.back && tab != TR29.back) go(TR29.back);
+}
+
+/* ---------- Catatan rilis + tur fitur baru (pengguna lama) ---------- */
+const REL_CUR = {
+  version: 'kartuku-sb 2026.11.29',
+  points: [
+    'Tampilan baru: lebih bersih & tenang — teal untuk struktur, hijau hanya uang masuk, merah hanya minus/terlambat.',
+    'HP: tombol kamera "Jepret" kini di tengah menu bawah. Catat manual & Kelola ada di Lainnya.',
+    'Bisa dibuka walau sinyal hilang — tampil data terakhir dengan tanda "Offline".',
+    'BOO dibuka dengan klik; struk selalu tampil utuh pas layar.',
+    'Catatan Developer: tombol Selesai saat tunjuk bagian bisa diklik; halaman, perangkat & error terakhir tercatat otomatis.'
+  ],
+
+  tour: () => [
+    { tab: 'h', sel: () => isHP29() ? '#nav .nvc' : ['#rail'], mood: 'celebrate', title: isHP29() ? 'Jepret di tengah' : 'Tampilan baru', text: isHP29() ? 'Satu ketukan untuk memotret struk. Catat manual & Kelola pindah ke menu Lainnya.' : 'Sidebar terang dan kartu putih: angka lebih mudah dibaca. Teal = struktur, hijau = uang masuk, merah = minus.' },
+    { tab: 'h', sel: '.bt26', mood: 'wink', title: 'BOO: klik untuk membuka', text: 'BOO tidak lagi muncul saat kursor lewat. Klik untuk membuka, klik lagi atau Esc untuk menutup.' },
+    { tab: 'h', sel: ['#dnfab button', '#dnfab'], mood: 'thanks', title: 'Catatan Developer lebih rapi', text: 'Tombol Selesai saat menunjuk bagian sudah bisa diklik. Halaman, jendela yang terbuka, dan perangkat tercatat otomatis.' }
+  ]
+};
+function relShow29(last) {
+  const n = Object.values(typeof DN_DONE == 'object' ? DN_DONE : {}).filter(v => v && v[0] === APP_VERSION).length;
+  mo(`<div class="rn28"><div class="rn28-h">${typeof boo18 == 'function' ? boo18('celebrate', 56) : ''}<div><div class="rn28-t">Ada yang baru</div><div class="rn28-v">${E(APP_VERSION)}${last ? ' · sebelumnya ' + E(String(last).replace('kartuku-sb ', '')) : ''}</div></div><button class="bg2" onclick="cm()" aria-label="Tutup">${ic('x', 16)}</button></div>
+  <ul>${REL_CUR.points.slice(0, 5).map(p => `<li>${E(p)}</li>`).join('')}</ul>
+  <div class="rn28-f">${n ? `<button class="bg2" onclick="cm();go('n')">${n} catatan selesai</button>` : ''}<span style="flex:1"></span><button class="bg2" onclick="cm()">Nanti</button><button class="bt" onclick="cm();tourRun29(REL_CUR.tour(),'')">${ic('help', 14)} Tunjukkan</button></div></div>`);
+}
+
+/* ---------- BOO: tutup dengan Esc / klik di luar (DN-261128-133205-656) ---------- */
+addEventListener('keydown', e => { if (e.key == 'Escape' && typeof BOO26 == 'object' && BOO26.open && !BOO26.pin && !$('#tr29') && !document.querySelector('.ask-ov')) { const a = $('#boo26'); if (a && a.contains(document.activeElement) && document.activeElement.tagName == 'TEXTAREA' && document.activeElement.value.trim()) return; booOpen26(0); } }, true);
+document.addEventListener('pointerdown', e => { if (typeof BOO26 != 'object' || !BOO26.open || BOO26.pin || innerWidth < 900) return; const t = e.target; if (t.closest && (t.closest('#boo26') || t.closest('.bt26') || t.closest('#m') || t.closest('#dn_ov'))) return; if (chS21(booPg26()).busy) return; booOpen26(0); }, true);
+
+/* ---------- daftar selesai ---------- */
+Object.assign(DN_DONE, {
+  'DN-261128-134211-131': ['kartuku-sb 2026.11.29', 'HP › menu bawah: tombol kamera "Jepret" di tengah (menggantikan tombol besar di Beranda); Kelola & Catat manual pindah ke Lainnya.'],
+  'DN-261128-133530-112': ['kartuku-sb 2026.11.29', 'Catatan Developer: halaman pengirim selalu tercatat (semua menu, termasuk Rekening/Cicilan/SnK) + jendela yang terbuka; tampil "Dari: …" di form.'],
+  'DN-261128-133503-471': ['kartuku-sb 2026.11.29', 'Penampil struk (Catat, lightbox, Rincian): gambar selalu utuh & pas layar mengikuti sisi terpanjang.'],
+  'DN-261128-133345-106': ['kartuku-sb 2026.11.29', 'Tur aplikasi: sambutan 8 langkah untuk pengguna baru + "Ada yang baru › Tunjukkan" untuk pengguna lama; ulang dari Lainnya / sidebar › Tur aplikasi.'],
+  'DN-261128-133205-656': ['kartuku-sb 2026.11.29', 'BOO dibuka dengan klik (bukan hover); tutup dengan klik lagi, Esc, atau klik di luar.'],
+  'DN-261128-133138-312': ['kartuku-sb 2026.11.29', 'Catatan Developer › Tunjuk bagian: tombol Selesai bisa diklik (dulu klik tembus ke header) & Enter menyelesaikan.']
+});
+</script>
+<style id="ds29">
+/* =====================================================================
+   booq.id · DESAIN 2026.11.29 — simple · clean · profesional · terpercaya
+   Ditanam build di ujung <body> (setelah semua gaya lama) → satu lapisan desain yang menang tanpa membongkar 48 blok lama.
+   Psikologi warna:
+   - Deep Teal (--brand)  = struktur, tombol utama, angka utama → stabil, aman, terpercaya (warna "bank").
+   - Netral sejuk (#F4F7F7 + kartu putih) = bersih, fokus ke angka; krem lama dihapus agar tidak terasa "kertas".
+   - Hijau (--money-in)   = HANYA uang masuk / lunas / berhasil.   Merah (--danger) = HANYA minus / terlambat / hapus.
+   - Kuning tua (--warn)  = HANYA peringatan jatuh tempo.          Oranye (--accent) = HANYA lencana "perlu kamu klik".
+   - Pengeluaran biasa TIDAK merah (bukan bahaya) — teks gelap normal.
+   `!important` di file ini hanya untuk menimpa `!important` lama (sistem desain 11.16/11.18), sesuai standar §7.4.
+   ===================================================================== */
+html body{
+  --bg:#F4F7F7; --cd:#FFFFFF; --fg:#0F2A2B; --ink2:#2B4545; --mu:#5B6F70; --mu2:#8FA0A0;
+  --bd:#E3E9E9; --bd2:#EDF1F1; --line2:#F0F3F3; --sunk:#F7F9F9; --sunk2:#EEF3F3; --inpb:#D5DDDD;
+  --pl:#E6F2F1; --acl:#E6F4F2; --rd:#DC2626; --am:#B45309; --gn:#15803D; --or2:#FFF4E8;
+  --r1:10px; --r2:14px; --r3:20px;
+  --sh1:0 1px 2px rgba(15,42,43,.05); --sh2:0 1px 2px rgba(15,42,43,.05),0 8px 20px -12px rgba(15,42,43,.18);
+  --surface:#FFFFFF; --border:#E3E9E9; --text:#0F2A2B; --muted:#5B6F70;
+}
+::selection{background:#CDE9E6;color:#06292A}
+*{scrollbar-color:#C9D3D3 transparent}*::-webkit-scrollbar-thumb{background:#C9D3D3}
+
+/* ---------- judul & teks ---------- */
+html h2.text-xl,html .h7 h2{color:var(--fg)!important;font-size:20px!important;letter-spacing:-.02em}
+.mu{color:var(--mu)}
+
+/* ---------- kartu ---------- */
+.cd,.sec7{background:var(--cd);border:1px solid var(--bd)!important;border-radius:var(--r2)!important;box-shadow:var(--sh1)!important}
+
+/* ---------- tombol: 1 warna utama (teal), oranye tidak lagi untuk tombol ---------- */
+.bt,.cat7,.h7 .bt.cat7,button.cat7{background:var(--brand)!important;border-color:var(--brand)!important;color:#fff!important;font-weight:700!important;border-radius:var(--r1)!important}
+.bt:hover:not(:disabled),.cat7:hover{background:var(--brand-hover)!important;box-shadow:0 6px 16px -8px rgba(6,78,80,.55)!important}
+.bg2{background:#fff;border:1px solid var(--bd)!important;border-radius:var(--r1)!important;color:var(--fg)}
+.bg2:hover{background:var(--sunk)!important;border-color:#C9D3D3!important}
+#fab{background:var(--brand)!important;color:#fff!important;box-shadow:0 14px 28px -12px rgba(6,78,80,.7)!important}
+.inp{border-color:var(--inpb)!important;border-radius:var(--r1)!important;background:#fff}
+.inp:focus{border-color:var(--brand)!important;box-shadow:0 0 0 3px rgba(6,78,80,.14)!important}
+button:focus-visible,.inp:focus-visible,a:focus-visible{outline:2px solid var(--brand)!important;outline-offset:1px}
+.chip{border-radius:999px}
+.chip.on,#sp15m .o.on,#pk16 .o.on{background:var(--brand)!important;border-color:var(--brand)!important;color:#fff!important}
+
+/* ---------- sidebar terang (desktop) ---------- */
+html .rail{background:#FFFFFF!important;color:var(--fg)!important;border-right:1px solid var(--bd)!important;box-shadow:none!important}
+html .rail button{color:#3E5556!important;opacity:1!important;font-weight:600!important;border-radius:10px!important}
+html .rail button .ic{color:#6B7E7F}
+html .rail button:hover{background:var(--sunk2)!important}
+html .rail button.on{background:var(--pl)!important;color:var(--brand)!important;box-shadow:inset 3px 0 0 var(--brand)!important}
+html .rail button.on .ic{color:var(--brand)}
+html .rail .sep{border-color:var(--bd)!important;background:var(--bd)!important;opacity:1}
+html .rail .wsub19,html .rail .brand small{color:var(--mu)!important;opacity:1!important}
+html .rail .rail-foot,html .rail .rail-foot *{color:var(--mu)!important}
+html .rail .brand .bl18{filter:none!important}
+
+/* ---------- bilah atas HP ---------- */
+@media (max-width:899px){
+  body>header.sticky{background:rgba(255,255,255,.94)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-bottom:1px solid var(--bd)}
+}
+
+/* ---------- menu bawah HP: Jepret di tengah (DN-261128-134211-131) ---------- */
+#nav{background:#FFFFFF!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-top:1px solid var(--bd)!important;box-shadow:0 -6px 20px -14px rgba(15,42,43,.25)}
+#nav .nv{color:#6B7E7F;font-weight:600;font-size:11px}
+#nav .nv.on{color:var(--brand)!important;font-weight:800}
+#nav .nv.on span{background:var(--pl)!important}
+#nav .nvc{color:var(--brand)!important;font-weight:800}
+#nav .nvc span{width:58px!important;height:58px!important;border-radius:50%!important;background:var(--brand)!important;color:#fff;margin:-24px auto 0;border:4px solid #fff;box-shadow:0 10px 22px -8px rgba(6,78,80,.65);transition:transform .15s}
+#nav .nvc:active span{transform:scale(.94)}
+@media (max-width:899px){
+  #fab{display:none!important}            /* + Catat ada di menu Lainnya; tombol utama HP = Jepret */
+}
+#v .cam27{display:none!important}           /* tombol "Jepret struk" besar (Beranda/Transaksi) pindah ke menu bawah */
+@media (max-width:899px){#v .flex.justify-between.items-center.gap-2,#v .flex.justify-between.items-center.gap-2>.flex.gap-2{flex-wrap:wrap;row-gap:8px}} /* P7: tanpa geser samping di 390 px */
+
+/* ---------- Beranda ---------- */
+.gr18{background:linear-gradient(120deg,#FFFFFF 0%,#F2F8F7 100%)!important;border:1px solid var(--bd)!important;box-shadow:var(--sh1)!important;color:var(--fg)!important}
+.gr18 *{color:inherit}
+.kp7>div{background:#fff;border:1px solid var(--bd)!important;box-shadow:var(--sh1)!important;border-radius:var(--r2)!important}
+.kp7 .hl{background:linear-gradient(135deg,#064E50 0%,#0A5F61 100%)!important;border-color:#064E50!important;color:#fff!important}
+.kp7 .hl *{color:#fff!important}
+.hero{background:linear-gradient(135deg,#064E50 0%,#0A5F61 100%)!important;box-shadow:0 18px 36px -22px rgba(6,78,80,.7)!important}
+
+/* ---------- tabel ---------- */
+.tt7 th{background:var(--sunk)!important;color:#5B6F70!important;font-weight:700}
+.tt7 tr.r:hover>td{background:#F5F9F9!important}
+.ttw{border-radius:var(--r2)!important;border-color:var(--bd)!important}
+
+/* ---------- toast ---------- */
+#ts{background:#0F2A2B!important}
+
+/* ---------- struk selalu utuh & pas layar, mengikuti sisi terpanjang (DN-261128-133503-471) ---------- */
+.pv27 .mn img.ci{position:absolute;inset:8px;width:calc(100% - 16px)!important;height:calc(100% - 16px)!important;max-width:none!important;max-height:none!important;object-fit:contain!important}
+#lb16 .st img,.lb22 .bx:not(.z) img{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;box-shadow:none!important;background:transparent!important}
+.it2v .vb.one{justify-content:center!important}
+.it2v .vb.one img.i11{width:100%!important;height:100%!important;object-fit:contain!important}
+
+/* ---------- tur aplikasi (DN-261128-133345-106) ---------- */
+#tr29{position:fixed;inset:0;z-index:2147483600;pointer-events:none}
+#tr29 .sp{position:fixed;border-radius:14px;box-shadow:0 0 0 9999px rgba(8,28,29,.62);transition:all .25s ease;pointer-events:none}
+#tr29 .sp.none{width:0!important;height:0!important;left:50%!important;top:40%!important}
+#tr29 .ring{position:fixed;border-radius:16px;border:2px solid #fff;transition:all .25s ease;pointer-events:none}
+#tr29 .cd29{position:fixed;width:min(360px,calc(100vw - 24px));background:#fff;border-radius:18px;box-shadow:0 24px 60px -18px rgba(8,28,29,.55);padding:16px;pointer-events:auto;transition:top .25s ease,left .25s ease}
+#tr29 .cd29 .hd{display:flex;gap:12px;align-items:center}
+#tr29 .cd29 .hd img{width:52px;height:52px;flex:none}
+#tr29 .cd29 .st{font-size:11.5px;font-weight:700;color:var(--brand);letter-spacing:.02em;text-transform:uppercase}
+#tr29 .cd29 h4{margin:2px 0 0;font:800 17px/1.25 var(--font);color:var(--fg)}
+#tr29 .cd29 p{margin:10px 0 0;font-size:14px;line-height:1.5;color:var(--ink2)}
+#tr29 .cd29 .ft{display:flex;align-items:center;gap:8px;margin-top:14px}
+#tr29 .cd29 .dots{display:flex;gap:5px;flex:1}
+#tr29 .cd29 .dots i{width:7px;height:7px;border-radius:99px;background:#D5DDDD;transition:all .2s}
+#tr29 .cd29 .dots i.on{width:20px;background:var(--brand)}
+#tr29 .cd29 .sk{background:none;border:0;color:var(--mu);font-weight:700;font-size:13px;cursor:pointer;padding:6px 4px}
+#tr29 .cd29 .bk{height:36px;padding:0 12px;border-radius:10px;border:1px solid var(--bd);background:#fff;font-weight:700;color:var(--fg);cursor:pointer}
+#tr29 .cd29 .nx{height:36px;padding:0 16px;border-radius:10px;border:0;background:var(--brand);color:#fff;font-weight:800;cursor:pointer}
+@media (max-width:899px){
+  #tr29 .cd29{left:12px!important;right:12px;width:auto;bottom:calc(86px + env(safe-area-inset-bottom,0px));top:auto!important}
+  #tr29 .cd29.top{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 12px)!important}
+}
+@media (prefers-reduced-motion:reduce){#tr29 .sp,#tr29 .ring,#tr29 .cd29{transition:none}}
+body:has(#tr29) #dnfab,body:has(#tr29) .bt26,body:has(#tr29) #fab{z-index:2147483500!important} /* tombol melayang di bawah lapisan tur (tetap terlihat lewat sorotan) */
+</style>
+</body></html>
