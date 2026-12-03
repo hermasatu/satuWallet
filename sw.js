@@ -1,9 +1,9 @@
-/* booq.id · sw.js — Standar App Hermawan F14. Versi: kartuku-sb 2026.11.29 (diisi build.mjs = APP_VERSION).
+/* booq.id · sw.js — Standar App Hermawan F14. Versi: kartuku-sb 2026.11.30 (diisi build.mjs = APP_VERSION).
    - Navigasi (index.html): jaringan dulu maks 3,5 dtk → salinan terakhir → offline.html.
    - Aset (ikon, gambar BOO, font, skrip & CSS CDN): stale-while-revalidate.
    - POST & API Supabase TIDAK PERNAH di-cache. Data tetap dari server. */
 const CACHE = 'booq-__APP_VERSION__'.replace(/\s+/g, '-');
-const CORE = ['./', 'index.html', 'offline.html', 'manifest.webmanifest', 'icons/icon-192.png', 'assets/boo/offline.webp', 'assets/boo/logo.webp'];
+const CORE = ['./', 'index.html', 'offline.html', 'manifest.webmanifest', 'icons/icon-192.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE).catch(() => {})).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('booq-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 const API = u => /supabase\.co|\/functions\/v1\/|googleapis\.com\/(?!css)|accounts\.google\.com|generativelanguage/.test(u);
