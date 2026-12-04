@@ -307,8 +307,8 @@ table.rk-l td .inp.ti{border-color:transparent;background:transparent;padding:4p
 <script>
 /* ===== KONFIGURASI ===== */
 const API_URL = "https://vfryxascchrmfikjpoxd.supabase.co/functions/v1/hyper-service"; // Supabase Edge Function (versi KartuKu)
-const APP_VERSION = "kartuku-sb 2026.11.30"; // dipakai widget Catatan dev, sw.js (nama cache) & server — satu sumber versi (standar F13)
-const BUILD_AT = "2026-12-03T03:56:19.184Z"; // diisi build.mjs
+const APP_VERSION = "kartuku-sb 2026.12.01"; // dipakai widget Catatan dev, sw.js (nama cache) & server — satu sumber versi (standar F13)
+const BUILD_AT = "2026-12-04T05:25:52.100Z"; // diisi build.mjs
 const GCID = "GANTI_DENGAN_GOOGLE_CLIENT_ID.apps.googleusercontent.com"; // OAuth Web Client ID (sama dengan Script Property GOOGLE_CLIENT_ID)
 // Autentikasi: login email + password -> token sesi disimpan di localStorage (kunci "SESSION_TOKEN"). Tidak ada rahasia di file ini.
 
@@ -1447,7 +1447,7 @@ async function dnResSave(id) { const v = $('#dn_r').value.trim(); try { await ca
 async function dnDel(id) { const n = DN.list.find(x => x.ID == id); if (!n || !(await askSure('Catatan ' + E(n.Code) + ' akan dihapus.', { title: 'Hapus catatan?', yes: 'Ya, hapus' }))) return; try { await call('api_deleteDevNote', [uuid(), id]); DN.list = DN.list.filter(x => x.ID != id); render(); toast('Dihapus'); } catch (e) { toast(e.message); } }
 function dnToggleW() { try { localStorage.setItem('kk_dn_hide', dnHidden() ? '0' : '1'); } catch (e) { } dnFab(); render(); }
 // 2026.11.28 (standar R05): konteks bawaan TIDAK lagi konstanta usang — diisi build.mjs dari docs/CONTEXT.md (satu sumber).
-const KONTEKS_MD = "# 🧠 KONTEKS MEMORI — booq.id · KartuKu (myWallet)\n_Dibangun otomatis dari `docs/CONTEXT.md` saat build · versi aplikasi: **kartuku-sb 2026.11.30** · dibuat 2026-12-03. Konteks lengkap + log rilis: `KONTEKS-BOOQ.md`. Standar lintas app: kit `arsitek-hermawan-kit` (02-STANDAR.md)._\n\n## Pemilik & cara kerja\n- Hermawan (Waterground Coffee, Indonesia). Bahasa Indonesia. Tidak paham coding/deploy/akuntansi → langkah sangat rinci (klik apa, di mana, tanda berhasil).\n- Output: **file lengkap siap Replace-All** (unduhan). Laporan: tiap ID Catatan Dev + lokasi `Menu › Submenu`, pisahkan SUDAH/BELUM diuji, CHECKLIST deploy bernomor.\n- Prinsip: lokal dulu kirim sekali · layar minim teks (penjelasan di hover) · ikon SVG bukan emoji · fitur lama tidak boleh hilang · login tetap email+password+Google (K-001) · uang `Rp 1,250,000,-` (K-002).\n\n## Aplikasi\n- Keuangan pribadi: ±13 tagihan kartu kredit/bulan, cicilan (KRK & tenor), poin & miles, rekening, rekap harta. **Kebenaran angka > otomasi > tampilan.**\n- Menu: Beranda · Transaksi · Tagihan (upload PDF → rekonsiliasi → bayar dengan bukti) · Rekap Tagihan · Rekening · Cicilan · SnK/Promo · Kelola (Kartu, Dompet, Kategori+Induk, Poin & Miles, Klien, Pintar, Pengaturan) · Catatan Developer · Asisten BOO.\n- Brand: Deep Teal `#064E50` (struktur, tombol utama) · latar netral sejuk `#F4F7F7` + kartu putih (sejak 2026.11.29, krem lama dihapus) · hijau HANYA uang masuk/lunas · merah HANYA minus/terlambat · kuning tua HANYA peringatan · oranye `#FF922E` HANYA lencana \"perlu diklik\" · Gold `#FFD16B` poin. Font Plus Jakarta Sans, maskot **BOO** (sumber `assets/boo/*.webp`, **ditanam ke index.html saat build** sejak 2026.11.30 — unggah cukup index.html). Lapisan desain: `src/styles/design-2026.11.29.css` (ditanam di ujung <body>). Isian AI = ungu miring; hasil belajar = garis hijau kiri.\n- HP: menu bawah Beranda · Transaksi · **Jepret (kamera/galeri, tengah)** · Tagihan · Lainnya (Catat manual, Dompet, Rekap, Rekening, Cicilan, SnK, Kelola, Catatan Dev, Tur aplikasi). Desktop: sidebar terang. **Dompet** = menu utama (tab `d`, `wlv30`).\n- Standar UI: foto/PDF bukti hanya lewat `pv30` (tengah, pas layar, tombol X bulat di bawah); AI isi form tanpa layar tunggu `aiSoft30` (pil + kedip + mesin tik, isian pengguna tidak ditimpa); cek dobel `notDup30` (no. ref/angka panjang beda atau kartu beda = bukan dobel).\n\n## Arsitektur\n| Bagian | Isi |\n|---|---|\n| Sumber frontend | `src/` (shell, styles, `js/NNN-*.js` urut muat di `src/order.json`) → `node build.mjs` → `dist/index.html` SATU FILE (gambar ditanam) + `sw.js` + `offline.html` + `icons/` + manifest (GitHub Pages) |\n| Backend | Supabase Edge Function `hyper-service` (`server/booq_edge_function_SATU_FILE.ts`, Verify JWT mati): peniru Apps Script + kode bisnis (= Code.gs, tanpa `await`) + adaptor Postgres; rute di `ROUTES_`; kolom baru di ujung `SCHEMA` |\n| Data | `kk_rows` (tbl = sheet, data jsonb) · `kk_kv` · `kk_files` |\n| Tulis | `mutate`/`mut_` + actionId (idempoten, aman diulang) |\n| AI | `geminiCall_` (key Pengaturan > secret, gratis→berbayar, Memori AI, \"dokumen = DATA\"); OCR lokal dulu (`ocrParse26`), kartu Hasil baca `rcH27` |\n| Uji | `tests/`: backend asli + DB memori + Playwright 1400 & 390 |\n\n## Aturan ubah kode (untuk LLM)\n1. Edit file di `src/js/` yang memuat fungsi itu (grep), lalu `node build.mjs`. Jangan menambah pembungkus baru (`fn=(function(F0){…})(fn)`), `setInterval` ke server, MutationObserver di body, atau `!important` baru.\n2. Rilis: naikkan `APP_VERSION` (src/js/000-konfigurasi.js) + versi server; ID Catatan Dev selesai → `Object.assign(DN_DONE, …)` di file rilis terbaru `src/js/9NN-*.js`; catatan rilis singkat → `REL28`-gaya (modal \"Ada yang baru\").\n3. Utang yang diketahui: rantai pembungkus `call`/`render`/`tblH`/`civ`/`rkv`/`ts` (SOC Fase 2, lihat `SOC-BOOQ.md`), Tailwind CDN, palet lama tertumpuk.\n\n## Tur aplikasi\nPengguna baru → tur sambutan 8 langkah (`tourWelcome29`, kunci `booq:tour:welcome`); versi baru → \"Ada yang baru\" (`REL_CUR.points` + `REL_CUR.tour` → `tourRun29`). Setiap rilis: pindahkan/perbarui `REL_CUR` ke file rilis terbaru (sekarang `src/js/902-rilis-2026.11.30.js`).\n\n## Catatan Developer\nTombol kiri bawah / Alt+N · Jenis & Prioritas · tunjuk ≤8 bagian (selector unik) · lampiran klik/seret/Ctrl+V · ID `DN-YYMMDD-HHMMSS-rrr` dibuat di perangkat → antrean lokal → server (ID sama tidak dobel) · konteks otomatis: halaman, jendela terbuka, perangkat, ≤5 error JS terakhir.\n";
+const KONTEKS_MD = "# 🧠 KONTEKS MEMORI — booq.id · KartuKu (myWallet)\n_Dibangun otomatis dari `docs/CONTEXT.md` saat build · versi aplikasi: **kartuku-sb 2026.12.01** · dibuat 2026-12-04. Konteks lengkap + log rilis: `KONTEKS-BOOQ.md`. Standar lintas app: kit `arsitek-hermawan-kit` (02-STANDAR.md)._\n\n## Pemilik & cara kerja\n- Hermawan (Waterground Coffee, Indonesia). Bahasa Indonesia. Tidak paham coding/deploy/akuntansi → langkah sangat rinci (klik apa, di mana, tanda berhasil).\n- Output: **file lengkap siap Replace-All** (unduhan). Laporan: tiap ID Catatan Dev + lokasi `Menu › Submenu`, pisahkan SUDAH/BELUM diuji, CHECKLIST deploy bernomor.\n- Prinsip: lokal dulu kirim sekali · layar minim teks (penjelasan di hover) · ikon SVG bukan emoji · fitur lama tidak boleh hilang · login tetap email+password+Google (K-001) · uang `Rp 1,250,000,-` (K-002).\n\n## Aplikasi\n- Keuangan pribadi: ±13 tagihan kartu kredit/bulan, cicilan (KRK & tenor), poin & miles, rekening, rekap harta. **Kebenaran angka > otomasi > tampilan.**\n- Menu: Beranda · Transaksi · Tagihan (upload PDF → rekonsiliasi → bayar dengan bukti) · Rekap Tagihan · Rekening · Cicilan · SnK/Promo · Kelola (Kartu, Dompet, Kategori+Induk, Poin & Miles, Klien, Pintar, Pengaturan) · Catatan Developer · Asisten BOO.\n- Brand: Deep Teal `#064E50` (struktur, tombol utama) · latar netral sejuk `#F4F7F7` + kartu putih (sejak 2026.11.29, krem lama dihapus) · hijau HANYA uang masuk/lunas · merah HANYA minus/terlambat · kuning tua HANYA peringatan · oranye `#FF922E` HANYA lencana \"perlu diklik\" · Gold `#FFD16B` poin. Font Plus Jakarta Sans, maskot **BOO** (sumber `assets/boo/*.webp`, **ditanam ke index.html saat build** sejak 2026.11.30 — unggah cukup index.html). Lapisan desain: `src/styles/design-2026.11.29.css` (ditanam di ujung <body>). Isian AI = ungu miring; hasil belajar = garis hijau kiri.\n- HP: menu bawah Beranda · Transaksi · **Jepret (kamera/galeri, tengah)** · Tagihan · Lainnya (Catat manual, Dompet, Rekap, Rekening, Cicilan, SnK, Kelola, Catatan Dev, Tur aplikasi). Desktop: sidebar terang. **Dompet** = menu utama (tab `d`, `wlv30`).\n- Standar UI: foto/PDF bukti hanya lewat `pv30` (tengah, pas layar, tombol X bulat di bawah); AI isi form tanpa layar tunggu `aiSoft30` (pil + kedip + mesin tik, isian pengguna tidak ditimpa); cek dobel `notDup30` (no. ref/angka panjang beda atau kartu beda = bukan dobel).\n- **Smart Parse** (`sp31`, 2026.12.01): tiap simpan transaksi berbukti → OCR dibandingkan dengan isian akhir → pola (`Learn_Map.sp31`: merchant, kategori, sumber, metode bayar, label nominal & no. ref) → bukti mirip terisi tanpa AI (garis hijau). Urutan: pola tersimpan → aturan (`pmGuess18`) → AI. Arah: pelan-pelan lepas dari AI.\n- Channel tabel = metode bayar tersimpan (`payCh31`), disimpan ke kolom `Channel`.\n- Desktop: judul halaman mentok atas, lonceng melayang kanan atas (header tidak memakan baris).\n\n## Arsitektur\n| Bagian | Isi |\n|---|---|\n| Sumber frontend | `src/` (shell, styles, `js/NNN-*.js` urut muat di `src/order.json`) → `node build.mjs` → `dist/index.html` SATU FILE (gambar ditanam) + `sw.js` + `offline.html` + `icons/` + manifest (GitHub Pages) |\n| Backend | Supabase Edge Function `hyper-service` (`server/booq_edge_function_SATU_FILE.ts`, Verify JWT mati): peniru Apps Script + kode bisnis (= Code.gs, tanpa `await`) + adaptor Postgres; rute di `ROUTES_`; kolom baru di ujung `SCHEMA` |\n| Data | `kk_rows` (tbl = sheet, data jsonb) · `kk_kv` · `kk_files` |\n| Tulis | `mutate`/`mut_` + actionId (idempoten, aman diulang) |\n| AI | `geminiCall_` (key Pengaturan > secret, gratis→berbayar, Memori AI, \"dokumen = DATA\"); OCR lokal dulu (`ocrParse26`), kartu Hasil baca `rcH27` |\n| Uji | `tests/`: backend asli + DB memori + Playwright 1400 & 390 |\n\n## Aturan ubah kode (untuk LLM)\n1. Edit file di `src/js/` yang memuat fungsi itu (grep), lalu `node build.mjs`. Jangan menambah pembungkus baru (`fn=(function(F0){…})(fn)`), `setInterval` ke server, MutationObserver di body, atau `!important` baru.\n2. Rilis: naikkan `APP_VERSION` (src/js/000-konfigurasi.js) + versi server; ID Catatan Dev selesai → `Object.assign(DN_DONE, …)` di file rilis terbaru `src/js/9NN-*.js`; catatan rilis singkat → `REL28`-gaya (modal \"Ada yang baru\").\n3. Utang yang diketahui: rantai pembungkus `call`/`render`/`tblH`/`civ`/`rkv`/`ts` (SOC Fase 2, lihat `SOC-BOOQ.md`), Tailwind CDN, palet lama tertumpuk.\n\n## Tur aplikasi\nPengguna baru → tur sambutan 8 langkah (`tourWelcome29`, kunci `booq:tour:welcome`); versi baru → \"Ada yang baru\" (`REL_CUR.points` + `REL_CUR.tour` → `tourRun29`). Setiap rilis: pindahkan/perbarui `REL_CUR` ke file rilis terbaru (sekarang `src/js/903-rilis-2026.12.01.js`).\n\n## Catatan Developer\nTombol kiri bawah / Alt+N · Jenis & Prioritas · tunjuk ≤8 bagian (selector unik) · lampiran klik/seret/Ctrl+V · ID `DN-YYMMDD-HHMMSS-rrr` dibuat di perangkat → antrean lokal → server (ID sama tidak dobel) · konteks otomatis: halaman, jendela terbuka, perangkat, ≤5 error JS terakhir.\n";
 function dnMd26(rows, d) { const g = {}; rows.forEach(n => (g[n.Page || '(tanpa halaman)'] = g[n.Page || '(tanpa halaman)'] || []).push(n));
     return `# Permintaan Pengembangan — booq.id KartuKu\n_Diunduh ${dnDate(d.toISOString())} · versi aplikasi ${APP_VERSION} · ${rows.length} catatan (filter: ${({ OPENISH: 'terbuka', ALL: 'semua' })[DN.f.st] || DNS[DN.f.st]}${DN.f.page ? ', halaman ' + DN.f.page : ''})_\n\nTolong kerjakan catatan di bawah dan sebutkan ID-nya di laporan.\n\n` + Object.keys(g).map(p => `## ${p}\n\n` + g[p].map(n => `### ${n.Code} · ${DNK[n.Kind] || 'Lainnya'} · Prioritas ${DNP[n.Priority] || 'Sedang'} · ${DNS[dnSt(n.Status)]}\n${n.Text}\n${dnEls26(n).map(x => `- Elemen: \`${x.el}\`${x.tx ? ` (teks: "${x.tx}")` : ''}\n`).join('')}${dnFiles26(n).map(f => `- Lampiran: lampiran/${n.Code}_${String(f.name || 'berkas').replace(/[^\w.\-]/g, '_')} (${f.mime || '-'}, ${Math.max(1, Math.round((+f.size || 0) / 1024))} KB)\n`).join('')}${dnEnvMd28(n)}- Halaman: ${n.Page_Title || n.Page || '-'}${dnEnvTail28(n)}\n- Dicatat: ${dnDate(n.Created_At)} · versi ${n.Version || '-'}\n${n.Resolution ? `- Penyelesaian: ${n.Resolution}\n` : ''}`).join('\n')).join('\n') + '\n\n---\n\n' + KONTEKS_MD; }; // 2026.11.28 (F6): Konteks Memori ikut di .md, dari docs/CONTEXT.md
 function dnDl(kind) {
@@ -2052,7 +2052,7 @@ const chKey=m=>String(m||'').toUpperCase().replace(/[^A-Z ]/g,' ').replace(/\s+/
 const ONL=/tokopedia|shopee|lazada|blibli|tiktok|bukalapak|traveloka|tiket\.com|agoda|booking\.com|klook|grab|gojek|gopay|ovo\b|\bdana\b|netflix|spotify|youtube|google|apple\.com|itunes|amazon|\baws\b|paypal|steam|microsoft|adobe|canva|openai|chatgpt|anthropic|claude|zoom|\.com\b|\.co\.id|\.id\b|www\.|http|online|e-?commerce|marketplace|alibaba|aliexpress|temu\b|shein|midtrans|xendit|doku|ipaymu|flip\b|byte|capcut|figma|notion|github|digitalocean|cloudflare|hostinger|niagahoster|disney|vidio|viu|wetv|iqiyi|play store|app store/i;
 function chGuess(m,t){m=String(m||'');if(/\bQRIS\b|\bQR\b|QR ?PAY|\bQRS\b/i.test(m))return 'QRIS';if(ONL.test(m))return 'ONLINE';if(t&&!['Belanja','Cicilan'].includes(tBase(t)))return '';return 'OFFLINE'}
 function chOf(r){if(r.ch)return r.ch;const mp=(S.settings&&S.settings.Channel_Map)||{};const k=chKey(r.m||r.Merchant);return mp[k]||''}
-const chTx=t=>t.Channel||((S.settings&&S.settings.Channel_Map)||{})[chKey(t.Merchant)]||((t.Kind||'EXPENSE')=='EXPENSE'&&!t.Credit_Type&&(Number(t.Approx_IDR)||0)>0?chGuess(t.Merchant,t.Tx_Type||'Belanja'):'');
+const chTx=t=>t.Channel||payCh31(t)||((S.settings&&S.settings.Channel_Map)||{})[chKey(t.Merchant)]||((t.Kind||'EXPENSE')=='EXPENSE'&&!t.Credit_Type&&(Number(t.Approx_IDR)||0)>0?chGuess(t.Merchant,t.Tx_Type||'Belanja'):'');
 function chPill(c,auto){return c?`<span class="chp ch-${c}" title="${auto?'Ditebak otomatis':'Channel'}">${ic(CHI[c],11)} ${CHL[c]}${auto?'?':''}</span>`:''}
 function chSet(id,v){const r=R.rows.find(x=>x.id==id);if(!r)return;r.ch=v;r.chMan=1;r.ed=1;rowRf(id)}
 
@@ -6533,22 +6533,26 @@ async function tfFiles9(F){if(!F.length||!FM||!FM.tf9)return;const X=FM.tf9,me=F
  X.up27=Promise.all(ups);let txt='';
  try{for(const f of fs){try{txt+='\n=== DOKUMEN ===\n'+await ocrFile9(f)}catch(e){}if(FM===me)try{ocrQuick27()}catch(e){}}
   if(FM!==me)return;
-  if(txt.replace(/\s/g,'').length>=20){tfBusy27(1,'AI mengisi kolom…');const o=await call('api_aiItems',[{text:txt.slice(0,30000)}]);if(FM!==me)return;
+  const sp31=spFind31(txt);if(sp31){spApply31(sp31)}try{pmAuto18()}catch(e){} /* 2026.12.01 Smart Parse: pola tersimpan dulu, tanpa AI */
+  if(sp31&&sp31.full){tfCart9();toast('Diisi dari pola bukti tersimpan — tanpa AI')}
+  else if(txt.replace(/\s/g,'').length>=20){tfBusy27(1,'AI mengisi kolom…');const o=await call('api_aiItems',[{text:txt.slice(0,30000)}]);if(FM!==me)return;
    const set=(id,v)=>{const e=$('#'+id);if(e&&v&&(!String(e.value).trim()||(e.classList.contains('aiv')&&!e.dataset.u26)))fill27(e,v)};
    AIF11.shop27=((o.lines||[]).find(l=>l.shop)||{}).shop||'';const inv=[...new Set((o.lines||[]).map(l=>l.inv).filter(Boolean))];set('f_rf',inv.join(', '));if(o.date){const d=$('#f_d');if(d&&!d.dataset.u26){fill27(d,o.date);try{dpSync('f_d')}catch(e){}}}
    const tm=(txt.match(/\b([01]?\d|2[0-3])[:.]([0-5]\d)(?::[0-5]\d)?\b/)||[]);if(tm[0]&&$('#f_tm9')&&!$('#f_tm9').value)fill27($('#f_tm9'),p2_9(+tm[1])+':'+tm[2]);
    if(o.note)set('f_nt',o.note);if(o.k&&!FM.cat&&typeof kc=='function'){const k=$('#f_k');if(k&&!k.dataset.u26){k.value=o.k;kc(o.k);k.classList.add('aiv');flash27(k)}}
    if((o.lines||[]).length){X.lines=o.lines.map(l=>({desc:l.desc,amt:l.amt,inv:l.inv,ai:1}));X.fees={...X.fees,...(o.fees||{})}}
    const tot=o.total||sum7(o.lines||[],l=>l.amt)+((o.fees&&o.fees.ship)||0)+((o.fees&&o.fees.admin)||0)+((o.fees&&o.fees.other)||0),a=$('#f_a');if(a&&tot&&(!String(a.value).replace(/[^\d]/g,'')||(a.classList.contains('aiv')&&!a.dataset.u26)))fill27(a,fg(tot)+',-');
-   if(/qris/i.test(txt))X.pay=X.pay||'QRIS';tfCart9();toast('Struk dibaca — kolom ungu dari OCR/AI, cek dulu')}
+   try{pmAuto18()}catch(e){}tfCart9();toast('Struk dibaca — kolom ungu dari OCR/AI, cek dulu')} /* 2026.12.01 (152): metode bayar lewat pmAuto18 (Online/QRIS/EDC/…), bukan dipaksa */
   else if(!txt.replace(/\s/g,''))toast('Bukti tersimpan — teks tidak terbaca')}catch(e){toast('AI: '+e.message+' — isian dari OCR tetap dipakai')}
  finally{if(FM===me){aiWait27(0);tfBusy27(0)}}}
 (function(){const S0=ts;ts=async function(id){if(FM&&FM.tf9&&FM.k=='EXPENSE'){const F=FM.tf9,rf=($('#f_rf')||{}).value||'';F.time=($('#f_tm9')||{}).value||'';
   if(!F.pay)return toast('Pilih metode pembayaran'); /* 2026.11.26 (DN-261120-123822-779): No. ID boleh kosong selama belum terkonfirmasi */
   const L=F.lines.filter(l=>l.desc||l.amt);if(L.length){const fe=F.fees,tot=sum7(L,l=>+l.amt||0)+(+fe.ship||0)+(+fe.admin||0)+(+fe.other||0)-(+fe.disc||0),nom=Math.abs(pa()||0);if(Math.abs(tot-nom)>1&&!await askSure(`Total rincian ${rp(tot)} ≠ nominal ${rp(nom)}. Tetap simpan?`,{title:'Nominal belum klop',yes:'Simpan',danger:false}))return}
   if(rf.trim()){const v=rf.trim().split(/\s*,\s*/),dup=(S.tx||[]).find(t=>t.ID!=id&&(v.includes(String(t.Ref_No||'').trim())||v.some(z=>z&&String(t.Items||'').includes('"'+z+'"'))));if(dup&&!await askSure(`No. pesanan ini sudah tercatat: <b>${E(tName(dup))}</b> ${fdd(dup.Date)} ${rp(dup.Approx_IDR)}. Simpan lagi bisa jadi double input / double reimburse.`,{title:'Kemungkinan dobel',yes:'Tetap simpan',danger:true}))return}}
+ try{spLearn31()}catch(e){} /* 2026.12.01 (128): bandingkan OCR dengan isian akhir → simpan pola */
  return S0.apply(this,arguments)}})();
-(function(){const C0=call;call=async function(a,p){if(a=='api_saveTransaction'&&FM&&FM.tf9&&p&&p[1]&&(p[1].Kind||'EXPENSE')=='EXPENSE'&&!p[1].Items){const F=FM.tf9,L=F.lines.filter(l=>l.desc||l.amt).map(l=>({inv:l.inv||'',desc:l.desc||'',amt:Math.round(+l.amt||0),qty:l.qty||''}));if(L.length||F.files.length||F.time||F.pay)p[1].Items=JSON.stringify({v:2,lines:L,fees:F.fees,files:F.files,time:F.time,pay:F.pay})}return C0.apply(this,arguments)}})();
+(function(){const C0=call;call=async function(a,p){if(a=='api_saveTransaction'&&FM&&FM.tf9&&p&&p[1]&&(p[1].Kind||'EXPENSE')=='EXPENSE'&&!p[1].Items){const F=FM.tf9,L=F.lines.filter(l=>l.desc||l.amt).map(l=>({inv:l.inv||'',desc:l.desc||'',amt:Math.round(+l.amt||0),qty:l.qty||''}));if(L.length||F.files.length||F.time||F.pay)p[1].Items=JSON.stringify({v:2,lines:L,fees:F.fees,files:F.files,time:F.time,pay:F.pay})}if(a=='api_saveTransaction'&&FM&&FM.tf9&&p&&p[1]&&FM.tf9.pay){const c={QRIS:'QRIS',ONLINE:'ONLINE',EDC:'OFFLINE',TUNAI:'OFFLINE'}[FM.tf9.pay];if(c)p[1].Channel=c} /* 2026.12.01 (456): kolom Channel = metode bayar pilihanmu */
+ return C0.apply(this,arguments)}})();
 
 /* ---------- Catatan Developer: 27 catatan selesai ---------- */
 Object.assign(DN_DONE,Object.fromEntries([
@@ -7724,7 +7728,7 @@ function tfApply14(o,txt,force){const F=FM.tf9;const set=(id,v)=>{const e=$('#'+
  const tm=(String(txt).match(/\b([01]?\d|2[0-3])[:.]([0-5]\d)(?::[0-5]\d)?\b/)||[]);if(tm[0])set('f_tm9',p2_9(+tm[1])+':'+tm[2]);if(o.note)set('f_nt',o.note);
  if(o.k){const k=$('#f_k');if(k&&(!FM.cat||(force&&k.classList.contains('aiv')))){k.value=o.k;kc(o.k);k.classList.add('aiv')}}
  if(L.length)F.lines=L.map(l=>({desc:l.desc,amt:l.amt,inv:l.inv,ai:1}));F.fl=(o.fl||[]).map(z=>({n:z.n,a:z.a,ai:1,o0:z.n}));if(Array.isArray(o.dt)&&o.dt.length)F.dt14=dt14Merge(F.dt14,o.dt);
- const tot=o.total||L.reduce((s,l)=>s+(+l.amt||0),0)+F.fl.reduce((s,z)=>s+(+z.a||0),0);if(tot)set('f_a',fg(tot)+',-');if(/qris/i.test(txt)&&!F.pay)F.pay='QRIS';tfCart9();dt14R('tf');tfGuess14()}
+ const tot=o.total||L.reduce((s,l)=>s+(+l.amt||0),0)+F.fl.reduce((s,z)=>s+(+z.a||0),0);if(tot)set('f_a',fg(tot)+',-');try{pmAuto18()}catch(e){} /* 2026.12.01 (152) */tfCart9();dt14R('tf');tfGuess14()}
 async function tfAIfill14(){const F=FM&&FM.tf9;if(!F)return;if(!F.files.length){const i=$('#tf9f');if(i)i.click();return toast('Pilih / tempel bukti dulu')}
  aiSoft30(1,'AI membaca bukti','mengisi semua kolom & menyimpan formatnya');FAI14=1;try{let txt=F.ocr13||'';if(txt.replace(/\s/g,'').length<20){txt='';for(const z of F.files.slice(0,4)){try{const u=await imgGet9(z.id),b=await (await fetch(u)).blob();txt+='\n=== DOKUMEN ===\n'+await ocrFile9(new File([b],z.name||'bukti',{type:b.type||z.mime}))}catch(e){}}F.ocr13=txt}
   if(txt.replace(/\s/g,'').length<20)return toast('Teks bukti tidak terbaca — coba Potong / foto ulang');const o=await call('api_aiItems',[{text:txt.slice(0,30000),amount:Math.abs(pa()||0)}]);tfApply14(o,txt,1);toast('Diisi AI — isian ungu, format disimpan untuk bukti serupa')}
@@ -12786,7 +12790,7 @@ ocrFill26=function(o){const set=(id,v)=>{const e=$('#'+id);if(!e||!v||e.dataset.
  /* kartu dari 4 digit terakhir di struk → cocokkan kartu / rekening milikmu */
  if(o.c4){const s=$('#f_s');if(s&&!s.dataset.u26&&(!s.value||s.classList.contains('aiv'))){const c=(S.cards||[]).find(k=>String(k.Last4)==o.c4),opt=[...s.options].find(x=>(c&&x.value.endsWith(c.ID))||x.textContent.includes('••'+o.c4)||x.textContent.includes(o.c4));
    if(opt&&s.value!=opt.value){s.value=opt.value;s.classList.add('aiv');s.dispatchEvent(new Event('change',{bubbles:true}));s.classList.add('aiv');try{spSync15()}catch(x){}const b=$('#sp15b');if(b){b.classList.remove('w27');flash27(b)}}}}
- if(FM&&FM.tf9&&!FM.tf9.pay){if(/qris/i.test(txt))FM.tf9.pay='QRIS';else if(o.c4||/\b(edc|debit|kredit|credit|visa|mastercard|appr)/i.test(txt))FM.tf9.pay='EDC';if(FM.tf9.pay)try{const b=[...document.querySelectorAll('#f_pm9 [data-pm],#f_pm9 button')].find(x=>new RegExp('^\\s*'+FM.tf9.pay,'i').test(x.textContent));if(b&&!b.classList.contains('on'))b.click()}catch(x){}}
+ try{pmAuto18()}catch(x){} /* 2026.12.01 (DN-261203-094024-152): dulu 4 digit kartu di bukti = dipaksa EDC (Shopee jadi EDC). Kini aturan pmGuess18: pola/merchant dipelajari → Online → QRIS → EDC … */
  mlForm26()};
 /* isian yang kamu ubah → kartu ikut berubah (debounce ringan) */
 let OCT27=0;document.addEventListener('input',e=>{if(e.target.closest&&e.target.closest('#m .sh2.tf9')&&e.target.id!='ocr26'){clearTimeout(OCT27);OCT27=setTimeout(()=>{try{ocrCard26()}catch(x){}},180)}},true);
@@ -13417,22 +13421,7 @@ const FUT30 = { all: 0 };
 function futShow30(exp) { if (FUT30.all) return true; const T = TODAY(), d = Math.round((new Date(exp) - new Date(T)) / 864e5); return d <= 10 || (+T.slice(8, 10) >= 15 && d <= 25); }
 
 
-/* ---------- Catatan rilis + tur fitur baru (pengguna lama) ---------- */
-const REL_CUR = {
-  version: 'kartuku-sb 2026.11.30',
-  points: [
-    'Dompet jadi menu utama: uang tunai, e-wallet, rekening & kartu tampil seperti dompet sungguhan.',
-    'AI mengisi form tanpa layar tunggu — kamu tetap bisa menggulir & mengetik.',
-    'Foto & PDF bukti dibuka dengan satu penampil: di tengah layar, tombol X di bawah.',
-    'Tombol kamera bisa ambil dari Galeri juga; Catat selalu terlihat di atas Transaksi.',
-    'Cek dobel lebih pintar: no. referensi atau kartu beda = bukan dobel. Gambar BOO kembali tampil.'
-  ],
-  tour: () => [
-    { tab: 'd', sel: ['#v .wl30', '#rail [data-t="d"]'], mood: 'money', title: 'Dompet', text: 'Menu baru: uang tunai, e-wallet, rekening, dan daftar kartu — ketuk untuk mengubah.' },
-    { tab: 't', sel: () => [document.querySelector('#v>.h7 .cat7'), '#v>.h7'], mood: 'uploading', title: 'Catat selalu di atas', text: 'Tombol Catat ikut terlihat saat menggulir. AI mengisi kotak tanpa menghentikanmu.' },
-    { tab: 'h', sel: () => isHP29() ? '#nav .nvc' : ['#dnfab button', '#dnfab'], mood: 'wink', title: isHP29() ? 'Kamera + Galeri' : 'Terima kasih atas catatannya', text: isHP29() ? 'Tombol tengah kini menawarkan Ambil Foto atau pilih dari Galeri / File.' : '15 catatanmu sudah dikerjakan. Teruskan lewat Catatan Developer.' }
-  ]
-};
+/* REL_CUR dipindah ke src/js/903-rilis-2026.12.01.js */
 
 /* ---------- daftar selesai ---------- */
 Object.assign(DN_DONE, {
@@ -13451,6 +13440,85 @@ Object.assign(DN_DONE, {
   'DN-261201-104440-994': ['kartuku-sb 2026.11.30', 'Cicilan › kartu KRK: buku besar (6 baris terakhir, debet/kredit/saldo + total) tampil langsung di bawah kartu; klik = lengkap.'],
   'DN-261201-095313-447': ['kartuku-sb 2026.11.30', 'Satu penampil foto/PDF untuk seluruh aplikasi: di tengah pas layar, tombol X bulat di bawah (+ ‹ ›, OCR, perbesar).'],
   'DN-261201-092019-554': ['kartuku-sb 2026.11.30', 'Tagihan: "akan terbit" disembunyikan bila > 10 hari lagi (sejak tgl 15: ≤ 25 hari); yang lewat tanggal cetak selalu tampil; baris "n tagihan akan terbit nanti · tampilkan".']
+});
+/* =====================================================================
+ * kartuku-sb 2026.12.01 — 4 catatan developer (permintaan 04-Des-2026)
+ * Fungsi biasa tanpa pembungkus.
+ * ===================================================================== */
+
+/* ---------- SMART PARSE: belajar dari hasil akhir, isi otomatis TANPA AI (DN-261203-094329-128 · DN-261203-094024-152) ----------
+   Setiap kali transaksi BERBUKTI disimpan (diisi AI ataupun manual), teks OCR dibandingkan dengan isian AKHIR:
+   - nilai tetap  : merchant, kategori, sumber dana (kartu/akun), metode bayar
+   - letak nilai  : label sebelum nominal & no. referensi (mis. "Total Pembayaran", "No. Pesanan")
+   disimpan sebagai "pola" (Learn_Map › sp31, kunci = kata-kata khas di bagian atas bukti, maks 200 pola).
+   Bukti baru yang polanya mirip (≥ 60 % kata khas sama) → kotak terisi dari pola (garis hijau = hasil belajar).
+   Bila merchant + nominal sudah terisi dari pola, AI TIDAK dipanggil sama sekali. */
+const SP31_STOP = /^(TOTAL|HARGA|TANGGAL|NOMOR|PESANAN|INVOICE|JUMLAH|BAYAR|PEMBAYARAN|SUBTOTAL|DISKON|ONGKIR|BIAYA|RINCIAN|PRODUK|BARANG|STATUS|DETAIL|BERHASIL|TERIMA|KASIH|TRANSAKSI|WAKTU|JAM|TANGGAL|KODE|REFERENSI|NOMINAL|SALDO|RUPIAH|DOKUMEN|DARI|UNTUK|DENGAN|PADA|YANG|ATAU|DAN)$/;
+function spSig31(txt) {
+  const top = String(txt || '').replace(/=== DOKUMEN ===/g, '').split('\n').map(s => s.trim()).filter(s => /[A-Za-z]{3}/.test(s)).slice(0, 12).join(' ').toUpperCase();
+  return [...new Set(top.match(/[A-Z]{4,}/g) || [])].filter(w => !SP31_STOP.test(w)).slice(0, 14);
+}
+function spFind31(txt) {
+  const T = LRN13().sp31 || {}, tk = new Set(spSig31(txt)); if (tk.size < 3) return null;
+  let best = null, bs = 0;
+  for (const [k, v] of Object.entries(T)) { const a = k.split(' '), inter = a.filter(w => tk.has(w)).length, sc = inter / Math.max(a.length, tk.size); if (inter >= 3 && sc > bs) { bs = sc; best = v; } }
+  if (!best || bs < .6) return null;
+  const one = String(txt).replace(/\s+/g, ' '); let tot = 0, ref = '';
+  if (best.tl) tot = nb14(spAfter31(one, best.tl, /(?:Rp\.?\s*|IDR\s*)?(\d[\d.,]{2,14})/)); if (!tot) tot = totFind14(one);
+  if (best.rl) ref = spAfter31(one, best.rl, /([A-Z0-9][A-Z0-9\/\-.]{4,40})/i);
+  const d = (typeof dateCands == 'function' ? dateCands(txt) : []).filter(x => x.kind != 'other')[0];
+  return { ...best, tot, ref, date: d ? d.date : '', score: bs, full: !!(best.m && tot) };
+}
+/* nilai setelah label — tahan tanda baca ("No Transaksi" cocok dengan "No. Transaksi:") */
+function spAfter31(one, lab, val) { const w = String(lab || '').split(/\s+/).filter(Boolean).map(x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')); if (!w.length) return ''; const m = one.match(new RegExp(w.join('[^A-Za-z0-9]+') + '[^A-Za-z0-9]*' + val.source, 'i')); return m ? m[1] : ''; }
+function spLearn31() {
+  const F = FM && FM.tf9; if (!F) return; const txt = String(F.ocr13 || ''); if (txt.replace(/\s/g, '').length < 20) return;
+  const sig = spSig31(txt); if (sig.length < 3) return;
+  const one = txt.replace(/\s+/g, ' '), v = id => String(($('#' + id) || {}).value || '').trim();
+  const m = v('f_m'), a = Math.round(Math.abs(pn(v('f_a')) || 0)), rf = v('f_rf').split(/\s*,\s*/)[0] || '';
+  let tl = ''; if (a) { const fm = [fg(a), String(a).replace(/\B(?=(\d{3})+(?!\d))/g, '.'), String(a)]; let j = -1; fm.forEach(x => { const q = one.lastIndexOf(x); if (q > j) j = q; }); if (j > 0) tl = one.slice(Math.max(0, j - 40), j).replace(/(Rp|IDR)\.?\s*$/i, '').replace(/[^A-Za-z ]/g, ' ').trim().split(/\s+/).filter(Boolean).slice(-2).join(' '); }
+  const rl = rf ? lblBefore14(one, rf) : '', key = sig.join(' '), cur = (LRN13().sp31 || {})[key] || {};
+  const rec = { m: m || cur.m || '', k: v('f_k') || cur.k || '', s: (v('f_s') && v('f_s') != 'CC:__') ? v('f_s') : (cur.s || ''), p: F.pay || cur.p || '', tl: tl.length >= 3 ? tl : (cur.tl || ''), rl: rl.length >= 3 ? rl : (cur.rl || ''), n: (cur.n || 0) + 1, at: TODAY() };
+  const all = LRN13().sp31 || {}; const keys = Object.keys(all);
+  if (!all[key] && keys.length >= 200) { const old = keys.sort((x, y) => String(all[x].at || '').localeCompare(String(all[y].at || '')))[0]; const m2 = { ...LRN13() }; m2.sp31 = { ...all }; delete m2.sp31[old]; S.settings.Learn_Map = m2; }
+  lrnSet13('sp31', key, rec);
+}
+function spApply31(h) {
+  const F = FM && FM.tf9; if (!F || !h) return 0; let n = 0;
+  const put = (id, val) => { const e = $('#' + id); if (!e || !val || e.dataset.u26 || (String(e.value).trim() && !e.classList.contains('aiv'))) return; fill27(e, val); e.classList.add('sx-learned'); e.dataset.u26 = 'sp'; n++; }; /* u26: dianggap pasti — OCR/AI tidak menimpa */
+  put('f_m', h.m); if (h.tot) put('f_a', fg(h.tot) + ',-'); put('f_rf', h.ref);
+  if (h.date) { const d = $('#f_d'); if (d && !d.dataset.u26) { fill27(d, h.date); try { dpSync('f_d') } catch (e) { } d.classList.add('sx-learned'); n++; } }
+  if (h.k && !FM.cat && typeof kc == 'function') { const k = $('#f_k'); if (k && !k.dataset.u26 && [...k.options].some(o => o.value == h.k)) { k.value = h.k; kc(h.k); k.classList.add('sx-learned'); n++; } }
+  if (h.s) { const s = $('#f_s'); if (s && (!s.value || s.value == 'CC:__' || s.classList.contains('aiv')) && [...s.options].some(o => o.value == h.s)) { s.value = h.s; s.dispatchEvent(new Event('change', { bubbles: true })); s.classList.add('sx-learned'); try { spSync15() } catch (e) { } n++; } }
+  if (h.p && !F.payU18 && PAYL9[h.p]) { F.pay = h.p; F.payAI18 = h.p; F.payLr18 = h.p; F.payHow18 = 'Dari pola bukti yang sama sebelumnya'; try { pmDraw18() } catch (e) { } n++; }
+  F.sp31 = h; return n;
+}
+
+/* ---------- Channel tabel = metode bayar yang kamu pilih (DN-261203-165206-456) ----------
+   Dulu kolom Channel menebak dari nama merchant (OFFLINE ditampilkan "EDC") walau di form kamu pilih QRIS. */
+function payCh31(t) { let p = ''; try { p = (itParse(t.Items) || {}).pay || ''; } catch (e) { } if (!p) try { p = (JSON.parse(t.Items || '{}') || {}).pay || ''; } catch (e) { } return { QRIS: 'QRIS', ONLINE: 'ONLINE', EDC: 'OFFLINE', TUNAI: 'OFFLINE' }[p] || ''; }
+
+/* ---------- Catatan rilis + tur fitur baru (pengguna lama) ---------- */
+const REL_CUR = {
+  version: 'kartuku-sb 2026.12.01',
+  points: [
+    'Smart Parse: booq membandingkan hasil baca bukti dengan isian akhirmu — bukti berpola sama berikutnya terisi otomatis TANPA AI (garis hijau).',
+    'Metode bayar lebih tepat: Shopee & belanja online tidak lagi dianggap EDC.',
+    'Kolom Channel di Transaksi kini sama dengan metode bayar yang kamu pilih.',
+    'Ruang kerja lebih lega: judul halaman mentok atas, lonceng pindah ke pojok kanan.'
+  ],
+  tour: () => [
+    { tab: 't', sel: () => [document.querySelector('#v>.h7'), '#v'], mood: 'idea', title: 'Mentok atas', text: 'Judul & tombol Catat kini di paling atas — baris di bawahnya lebih banyak terlihat.' },
+    { tab: 't', sel: () => [document.querySelector('#v>.h7 .cat7'), '#v>.h7'], mood: 'analyzing', title: 'Smart Parse', text: 'Simpan transaksi dari bukti sekali — bukti berpola sama berikutnya terisi sendiri tanpa AI (garis hijau). Koreksimu ikut dipelajari.' }
+  ]
+};
+
+/* ---------- daftar selesai ---------- */
+Object.assign(DN_DONE, {
+  'DN-261204-102626-530': ['kartuku-sb 2026.12.01', 'Seluruh aplikasi mentok atas: di laptop bilah atas tidak memakan baris lagi (lonceng melayang di pojok kanan), judul halaman langsung di paling atas; di HP jarak atas dirapatkan.'],
+  'DN-261203-165206-456': ['kartuku-sb 2026.12.01', 'Transaksi › kolom Channel = metode bayar yang kamu pilih saat input (QRIS tetap QRIS). Disimpan bersama transaksi.'],
+  'DN-261203-094329-128': ['kartuku-sb 2026.12.01', 'Smart Parse: setiap simpan transaksi berbukti, teks OCR dibandingkan dengan isian akhir (AI atau manual) → pola disimpan; bukti berpola sama terisi otomatis.'],
+  'DN-261203-094024-152': ['kartuku-sb 2026.12.01', 'Metode bayar: tidak lagi dipaksa EDC karena ada 4 digit kartu; urutan tebak = pola/merchant dipelajari → Online (Shopee dll.) → QRIS → EDC → Transfer → Tunai. Pola tersimpan mengisi tanpa AI.']
 });
 </script>
 <style id="ds29">
@@ -13637,5 +13705,20 @@ body:has(#pv30) #dnfab,body:has(#pv30) .bt26{opacity:0;pointer-events:none} /* t
 #pv30 .bb [data-p="p"] svg{transform:rotate(180deg)}
 .fh30{display:flex;align-items:center;gap:6px;width:100%;padding:9px 12px;border:1px dashed var(--bd);border-radius:12px;background:transparent;color:var(--mu);font-size:12.5px;font-weight:600;cursor:pointer;margin:6px 0}
 .fh30:hover{color:var(--brand);border-color:var(--brand)}
+
+/* ======================= 2026.12.01 ======================= */
+/* Ruang kerja mentok atas (DN-261204-102626-530): di desktop bilah atas tidak lagi memakan 1 baris —
+   lonceng melayang di pojok kanan atas, judul halaman langsung di paling atas. */
+@media (min-width:900px){
+  body>header.sticky{position:fixed!important;top:0!important;right:0!important;left:auto!important;width:auto!important;height:52px!important;min-height:0!important;padding:0 14px 0 0!important;background:transparent!important;border:0!important;box-shadow:none!important;z-index:40;pointer-events:none}
+  body>header.sticky>*{pointer-events:auto}
+  body>header.sticky .hbrand{display:none!important}
+  #v{padding-top:0!important;margin-top:0!important}
+  #v>.h7{padding-right:56px!important;padding-top:10px!important;padding-bottom:10px!important;margin-top:0!important;min-height:52px}
+  #v .h7,#v>.flex.justify-between:first-child,#v>.sq19:first-child,#v>h2:first-child,#v>:first-child:not(.h7)>:first-child,#v>.sx:first-child{padding-right:56px!important}
+}
+@media (max-width:899px){#v{padding-top:0!important}#v>.h7{padding-top:6px!important;padding-bottom:6px!important}}
+/* Smart Parse: isian dari pola tersimpan = hasil belajar (garis hijau kiri, teks normal), beda dari isian AI (ungu miring) */
+.inp.sx-learned,select.sx-learned{box-shadow:inset 3px 0 0 var(--learned)!important;background:#F3FBF6!important;color:var(--fg)!important;font-style:normal!important}
 </style>
 </body></html>
