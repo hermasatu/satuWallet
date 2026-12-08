@@ -307,8 +307,8 @@ table.rk-l td .inp.ti{border-color:transparent;background:transparent;padding:4p
 <script>
 /* ===== KONFIGURASI ===== */
 const API_URL = "https://vfryxascchrmfikjpoxd.supabase.co/functions/v1/hyper-service"; // Supabase Edge Function (versi KartuKu)
-const APP_VERSION = "kartuku-sb 2026.12.01"; // dipakai widget Catatan dev, sw.js (nama cache) & server — satu sumber versi (standar F13)
-const BUILD_AT = "2026-12-04T05:25:52.100Z"; // diisi build.mjs
+const APP_VERSION = "kartuku-sb 2026.12.02"; // dipakai widget Catatan dev, sw.js (nama cache) & server — satu sumber versi (standar F13)
+const BUILD_AT = "2026-12-08T00:25:36.754Z"; // diisi build.mjs
 const GCID = "GANTI_DENGAN_GOOGLE_CLIENT_ID.apps.googleusercontent.com"; // OAuth Web Client ID (sama dengan Script Property GOOGLE_CLIENT_ID)
 // Autentikasi: login email + password -> token sesi disimpan di localStorage (kunci "SESSION_TOKEN"). Tidak ada rahasia di file ini.
 
@@ -512,10 +512,10 @@ const nList=()=>S.N.map(n=>{const x=nTxt(n);return `<div class="ni" onclick="cm(
 function nsc(e){e.parentNode.classList.toggle('end',e.scrollHeight-e.scrollTop-e.clientHeight<6)}
 function nd(g){
  const w=new Date().getHours(),sl=w<11?'pagi':w<15?'siang':w<18?'sore':'malam';
- mo(`<div class="flex justify-between items-center mb-3"><div><h3 class="font-extrabold text-xl">${g?'Selamat '+sl:'Notifikasi'}</h3><p class="mu text-sm" id="nsub"></p></div><button class="bg2" onclick="cm()" aria-label="Tutup">${ic('x',16)}</button></div><div class="nw"><div class="nl" onscroll="nsc(this)">${nList()}</div><div class="hint">↓ Geser untuk lihat lainnya</div></div>`);
+ mo(`<div class="flex justify-between items-center mb-3"><div><h3 class="font-extrabold text-xl">${g?'Selamat '+sl:'Notifikasi'}</h3><p class="mu text-sm" id="nsub"></p></div><button class="bg2" onclick="cm()" aria-label="Tutup">${ic('x',16)}</button></div><div class="nw"><div class="nl" onscroll="nsc(this)">${nList()}</div><div class="hint">↓ Geser untuk lihat lainnya</div></div>${greetFoot32(g)}`);
  const sub=()=>{const e=$('#nsub');if(e)e.textContent=`${S.N.length} pemberitahuan · ${S.N.filter(x=>x.daysTo<=3).length} mendesak`};sub();nsc($('.nl'));
  refreshNotif().then(()=>{const l=$('.nl');if(l){l.innerHTML=nList();sub();nsc(l)}bell()})}
-function morning(){try{if(localStorage.getItem('kk_m')==TODAY())return;localStorage.setItem('kk_m',TODAY())}catch(e){}if(S.N.length)nd(1)}
+function morning(){try{if(localStorage.getItem('booq:greet:off'))return;if(localStorage.getItem('kk_m')==TODAY())return;localStorage.setItem('kk_m',TODAY())}catch(e){}if(S.N.length)nd(1)}
 
 /* ===== TRANSAKSI ===== */
 const ICONS=[[/iklan|marketing/,'megaphone'],[/makan|minum|kopi|resto|kuliner|food|cafe/,'food'],[/transport|ojek|bensin|parkir|taksi|grab|gojek|tol/,'car'],[/belanja|shop|market|toko|bulanan/,'bag'],[/listrik|pln|token|internet|pulsa|wifi/,'bolt'],[/asuransi|kesehatan|dokter|obat|apotek|medis/,'health'],[/langganan|subscri|netflix|spotify/,'tv'],[/gaji|salary|payroll/,'brief'],[/bonus|thr/,'gift'],[/bunga|dividen|investasi|saham|reksa/,'trend'],[/affiliate|komisi/,'handshake'],[/jual|penjualan|preloved/,'tag'],[/cashback|rebate|poin/,'coins'],[/titip|talang/,'hand'],[/pendidikan|sekolah|kursus|buku|kuliah/,'school'],[/hiburan|film|game|wisata|liburan|hobi/,'game'],[/kirim|ongkir|paket|logistik/,'box'],[/iuran|admin|biaya|materai|fee|pajak/,'receipt']];
@@ -1447,7 +1447,7 @@ async function dnResSave(id) { const v = $('#dn_r').value.trim(); try { await ca
 async function dnDel(id) { const n = DN.list.find(x => x.ID == id); if (!n || !(await askSure('Catatan ' + E(n.Code) + ' akan dihapus.', { title: 'Hapus catatan?', yes: 'Ya, hapus' }))) return; try { await call('api_deleteDevNote', [uuid(), id]); DN.list = DN.list.filter(x => x.ID != id); render(); toast('Dihapus'); } catch (e) { toast(e.message); } }
 function dnToggleW() { try { localStorage.setItem('kk_dn_hide', dnHidden() ? '0' : '1'); } catch (e) { } dnFab(); render(); }
 // 2026.11.28 (standar R05): konteks bawaan TIDAK lagi konstanta usang — diisi build.mjs dari docs/CONTEXT.md (satu sumber).
-const KONTEKS_MD = "# 🧠 KONTEKS MEMORI — booq.id · KartuKu (myWallet)\n_Dibangun otomatis dari `docs/CONTEXT.md` saat build · versi aplikasi: **kartuku-sb 2026.12.01** · dibuat 2026-12-04. Konteks lengkap + log rilis: `KONTEKS-BOOQ.md`. Standar lintas app: kit `arsitek-hermawan-kit` (02-STANDAR.md)._\n\n## Pemilik & cara kerja\n- Hermawan (Waterground Coffee, Indonesia). Bahasa Indonesia. Tidak paham coding/deploy/akuntansi → langkah sangat rinci (klik apa, di mana, tanda berhasil).\n- Output: **file lengkap siap Replace-All** (unduhan). Laporan: tiap ID Catatan Dev + lokasi `Menu › Submenu`, pisahkan SUDAH/BELUM diuji, CHECKLIST deploy bernomor.\n- Prinsip: lokal dulu kirim sekali · layar minim teks (penjelasan di hover) · ikon SVG bukan emoji · fitur lama tidak boleh hilang · login tetap email+password+Google (K-001) · uang `Rp 1,250,000,-` (K-002).\n\n## Aplikasi\n- Keuangan pribadi: ±13 tagihan kartu kredit/bulan, cicilan (KRK & tenor), poin & miles, rekening, rekap harta. **Kebenaran angka > otomasi > tampilan.**\n- Menu: Beranda · Transaksi · Tagihan (upload PDF → rekonsiliasi → bayar dengan bukti) · Rekap Tagihan · Rekening · Cicilan · SnK/Promo · Kelola (Kartu, Dompet, Kategori+Induk, Poin & Miles, Klien, Pintar, Pengaturan) · Catatan Developer · Asisten BOO.\n- Brand: Deep Teal `#064E50` (struktur, tombol utama) · latar netral sejuk `#F4F7F7` + kartu putih (sejak 2026.11.29, krem lama dihapus) · hijau HANYA uang masuk/lunas · merah HANYA minus/terlambat · kuning tua HANYA peringatan · oranye `#FF922E` HANYA lencana \"perlu diklik\" · Gold `#FFD16B` poin. Font Plus Jakarta Sans, maskot **BOO** (sumber `assets/boo/*.webp`, **ditanam ke index.html saat build** sejak 2026.11.30 — unggah cukup index.html). Lapisan desain: `src/styles/design-2026.11.29.css` (ditanam di ujung <body>). Isian AI = ungu miring; hasil belajar = garis hijau kiri.\n- HP: menu bawah Beranda · Transaksi · **Jepret (kamera/galeri, tengah)** · Tagihan · Lainnya (Catat manual, Dompet, Rekap, Rekening, Cicilan, SnK, Kelola, Catatan Dev, Tur aplikasi). Desktop: sidebar terang. **Dompet** = menu utama (tab `d`, `wlv30`).\n- Standar UI: foto/PDF bukti hanya lewat `pv30` (tengah, pas layar, tombol X bulat di bawah); AI isi form tanpa layar tunggu `aiSoft30` (pil + kedip + mesin tik, isian pengguna tidak ditimpa); cek dobel `notDup30` (no. ref/angka panjang beda atau kartu beda = bukan dobel).\n- **Smart Parse** (`sp31`, 2026.12.01): tiap simpan transaksi berbukti → OCR dibandingkan dengan isian akhir → pola (`Learn_Map.sp31`: merchant, kategori, sumber, metode bayar, label nominal & no. ref) → bukti mirip terisi tanpa AI (garis hijau). Urutan: pola tersimpan → aturan (`pmGuess18`) → AI. Arah: pelan-pelan lepas dari AI.\n- Channel tabel = metode bayar tersimpan (`payCh31`), disimpan ke kolom `Channel`.\n- Desktop: judul halaman mentok atas, lonceng melayang kanan atas (header tidak memakan baris).\n\n## Arsitektur\n| Bagian | Isi |\n|---|---|\n| Sumber frontend | `src/` (shell, styles, `js/NNN-*.js` urut muat di `src/order.json`) → `node build.mjs` → `dist/index.html` SATU FILE (gambar ditanam) + `sw.js` + `offline.html` + `icons/` + manifest (GitHub Pages) |\n| Backend | Supabase Edge Function `hyper-service` (`server/booq_edge_function_SATU_FILE.ts`, Verify JWT mati): peniru Apps Script + kode bisnis (= Code.gs, tanpa `await`) + adaptor Postgres; rute di `ROUTES_`; kolom baru di ujung `SCHEMA` |\n| Data | `kk_rows` (tbl = sheet, data jsonb) · `kk_kv` · `kk_files` |\n| Tulis | `mutate`/`mut_` + actionId (idempoten, aman diulang) |\n| AI | `geminiCall_` (key Pengaturan > secret, gratis→berbayar, Memori AI, \"dokumen = DATA\"); OCR lokal dulu (`ocrParse26`), kartu Hasil baca `rcH27` |\n| Uji | `tests/`: backend asli + DB memori + Playwright 1400 & 390 |\n\n## Aturan ubah kode (untuk LLM)\n1. Edit file di `src/js/` yang memuat fungsi itu (grep), lalu `node build.mjs`. Jangan menambah pembungkus baru (`fn=(function(F0){…})(fn)`), `setInterval` ke server, MutationObserver di body, atau `!important` baru.\n2. Rilis: naikkan `APP_VERSION` (src/js/000-konfigurasi.js) + versi server; ID Catatan Dev selesai → `Object.assign(DN_DONE, …)` di file rilis terbaru `src/js/9NN-*.js`; catatan rilis singkat → `REL28`-gaya (modal \"Ada yang baru\").\n3. Utang yang diketahui: rantai pembungkus `call`/`render`/`tblH`/`civ`/`rkv`/`ts` (SOC Fase 2, lihat `SOC-BOOQ.md`), Tailwind CDN, palet lama tertumpuk.\n\n## Tur aplikasi\nPengguna baru → tur sambutan 8 langkah (`tourWelcome29`, kunci `booq:tour:welcome`); versi baru → \"Ada yang baru\" (`REL_CUR.points` + `REL_CUR.tour` → `tourRun29`). Setiap rilis: pindahkan/perbarui `REL_CUR` ke file rilis terbaru (sekarang `src/js/903-rilis-2026.12.01.js`).\n\n## Catatan Developer\nTombol kiri bawah / Alt+N · Jenis & Prioritas · tunjuk ≤8 bagian (selector unik) · lampiran klik/seret/Ctrl+V · ID `DN-YYMMDD-HHMMSS-rrr` dibuat di perangkat → antrean lokal → server (ID sama tidak dobel) · konteks otomatis: halaman, jendela terbuka, perangkat, ≤5 error JS terakhir.\n";
+const KONTEKS_MD = "# 🧠 KONTEKS MEMORI — booq.id · KartuKu (myWallet)\n_Dibangun otomatis dari `docs/CONTEXT.md` saat build · versi aplikasi: **kartuku-sb 2026.12.02** · dibuat 2026-12-08. Konteks lengkap + log rilis: `KONTEKS-BOOQ.md`. Standar lintas app: kit `arsitek-hermawan-kit` (02-STANDAR.md)._\n\n## Pemilik & cara kerja\n- Hermawan (Waterground Coffee, Indonesia). Bahasa Indonesia. Tidak paham coding/deploy/akuntansi → langkah sangat rinci (klik apa, di mana, tanda berhasil).\n- Output: **file lengkap siap Replace-All** (unduhan). Laporan: tiap ID Catatan Dev + lokasi `Menu › Submenu`, pisahkan SUDAH/BELUM diuji, CHECKLIST deploy bernomor.\n- Prinsip: lokal dulu kirim sekali · layar minim teks (penjelasan di hover) · ikon SVG bukan emoji · fitur lama tidak boleh hilang · login tetap email+password+Google (K-001) · uang `Rp 1,250,000,-` (K-002).\n\n## Aplikasi\n- Keuangan pribadi: ±13 tagihan kartu kredit/bulan, cicilan (KRK & tenor), poin & miles, rekening, rekap harta. **Kebenaran angka > otomasi > tampilan.**\n- Menu: Beranda · Transaksi · Tagihan (upload PDF → rekonsiliasi → bayar dengan bukti) · Rekap Tagihan · Rekening · Cicilan · SnK/Promo · Kelola (Kartu, Dompet, Kategori+Induk, Poin & Miles, Klien, Pintar, Pengaturan) · Catatan Developer · Asisten BOO.\n- Brand: Deep Teal `#064E50` (struktur, tombol utama) · latar netral sejuk `#F4F7F7` + kartu putih (sejak 2026.11.29, krem lama dihapus) · hijau HANYA uang masuk/lunas · merah HANYA minus/terlambat · kuning tua HANYA peringatan · oranye `#FF922E` HANYA lencana \"perlu diklik\" · Gold `#FFD16B` poin. Font Plus Jakarta Sans, maskot **BOO** (sumber `assets/boo/*.webp`, **ditanam ke index.html saat build** sejak 2026.11.30 — unggah cukup index.html). Lapisan desain: `src/styles/design-2026.11.29.css` (ditanam di ujung <body>). Isian AI = ungu miring; hasil belajar = garis hijau kiri.\n- HP: menu bawah Beranda · Transaksi · **Jepret (kamera/galeri, tengah)** · Tagihan · Lainnya (Catat manual, Dompet, Rekap, Rekening, Cicilan, SnK, Kelola, Catatan Dev, Tur aplikasi). Desktop: sidebar terang. **Dompet** = menu utama (tab `d`, `wlv30`).\n- Standar UI: foto/PDF bukti hanya lewat `pv30` (tengah, pas layar, tombol X bulat di bawah); AI isi form tanpa layar tunggu `aiSoft30` (pil + kedip + mesin tik, isian pengguna tidak ditimpa); cek dobel `notDup30` (no. ref/angka panjang beda atau kartu beda = bukan dobel).\n- **Smart Parse** (`sp31`, 2026.12.01): tiap simpan transaksi berbukti → OCR dibandingkan dengan isian akhir → pola (`Learn_Map.sp31`: merchant, kategori, sumber, metode bayar, label nominal & no. ref) → bukti mirip terisi tanpa AI (garis hijau). Urutan: pola tersimpan → aturan (`pmGuess18`) → AI. Arah: pelan-pelan lepas dari AI.\n- Channel tabel = metode bayar tersimpan (`payCh31`), disimpan ke kolom `Channel`. Sel tabel Channel · Metode bayar · Kategori · Akun = klik untuk ganti (2026.12.02).\n- Catat: kartu dari 4 digit di bukti (`cardApply32`), label ID pembayaran vs pesanan (`docKind32`, `Items.rk`); form tanpa \"Detail lainnya\"; Edit tanpa perubahan pengguna = tutup langsung (`dataset.u31`).\n- Desktop: judul halaman mentok atas, lonceng melayang kanan atas (header tidak memakan baris).\n\n## Arsitektur\n| Bagian | Isi |\n|---|---|\n| Sumber frontend | `src/` (shell, styles, `js/NNN-*.js` urut muat di `src/order.json`) → `node build.mjs` → `dist/index.html` SATU FILE (gambar ditanam) + `sw.js` + `offline.html` + `icons/` + manifest (GitHub Pages) |\n| Backend | Supabase Edge Function `hyper-service` (`server/booq_edge_function_SATU_FILE.ts`, Verify JWT mati): peniru Apps Script + kode bisnis (= Code.gs, tanpa `await`) + adaptor Postgres; rute di `ROUTES_`; kolom baru di ujung `SCHEMA` |\n| Data | `kk_rows` (tbl = sheet, data jsonb) · `kk_kv` · `kk_files` |\n| Tulis | `mutate`/`mut_` + actionId (idempoten, aman diulang) |\n| AI | `geminiCall_` (key Pengaturan > secret, gratis→berbayar, Memori AI, \"dokumen = DATA\"); OCR lokal dulu (`ocrParse26`), kartu Hasil baca `rcH27` |\n| Uji | `tests/`: backend asli + DB memori + Playwright 1400 & 390 |\n\n## Aturan ubah kode (untuk LLM)\n1. Edit file di `src/js/` yang memuat fungsi itu (grep), lalu `node build.mjs`. Jangan menambah pembungkus baru (`fn=(function(F0){…})(fn)`), `setInterval` ke server, MutationObserver di body, atau `!important` baru.\n2. Rilis: naikkan `APP_VERSION` (src/js/000-konfigurasi.js) + versi server; ID Catatan Dev selesai → `Object.assign(DN_DONE, …)` di file rilis terbaru `src/js/9NN-*.js`; catatan rilis singkat → `REL28`-gaya (modal \"Ada yang baru\").\n3. Utang yang diketahui: rantai pembungkus `call`/`render`/`tblH`/`civ`/`rkv`/`ts` (SOC Fase 2, lihat `SOC-BOOQ.md`), Tailwind CDN, palet lama tertumpuk.\n\n## Tur aplikasi\nPengguna baru → tur sambutan 8 langkah (`tourWelcome29`, kunci `booq:tour:welcome`); versi baru → \"Ada yang baru\" (`REL_CUR.points` + `REL_CUR.tour` → `tourRun29`). Setiap rilis: pindahkan/perbarui `REL_CUR` ke file rilis terbaru (sekarang `src/js/904-rilis-2026.12.02.js`).\n\n## Catatan Developer\nTombol kiri bawah / Alt+N · Jenis & Prioritas · tunjuk ≤8 bagian (selector unik) · lampiran klik/seret/Ctrl+V · ID `DN-YYMMDD-HHMMSS-rrr` dibuat di perangkat → antrean lokal → server (ID sama tidak dobel) · konteks otomatis: halaman, jendela terbuka, perangkat, ≤5 error JS terakhir.\n";
 function dnMd26(rows, d) { const g = {}; rows.forEach(n => (g[n.Page || '(tanpa halaman)'] = g[n.Page || '(tanpa halaman)'] || []).push(n));
     return `# Permintaan Pengembangan — booq.id KartuKu\n_Diunduh ${dnDate(d.toISOString())} · versi aplikasi ${APP_VERSION} · ${rows.length} catatan (filter: ${({ OPENISH: 'terbuka', ALL: 'semua' })[DN.f.st] || DNS[DN.f.st]}${DN.f.page ? ', halaman ' + DN.f.page : ''})_\n\nTolong kerjakan catatan di bawah dan sebutkan ID-nya di laporan.\n\n` + Object.keys(g).map(p => `## ${p}\n\n` + g[p].map(n => `### ${n.Code} · ${DNK[n.Kind] || 'Lainnya'} · Prioritas ${DNP[n.Priority] || 'Sedang'} · ${DNS[dnSt(n.Status)]}\n${n.Text}\n${dnEls26(n).map(x => `- Elemen: \`${x.el}\`${x.tx ? ` (teks: "${x.tx}")` : ''}\n`).join('')}${dnFiles26(n).map(f => `- Lampiran: lampiran/${n.Code}_${String(f.name || 'berkas').replace(/[^\w.\-]/g, '_')} (${f.mime || '-'}, ${Math.max(1, Math.round((+f.size || 0) / 1024))} KB)\n`).join('')}${dnEnvMd28(n)}- Halaman: ${n.Page_Title || n.Page || '-'}${dnEnvTail28(n)}\n- Dicatat: ${dnDate(n.Created_At)} · versi ${n.Version || '-'}\n${n.Resolution ? `- Penyelesaian: ${n.Resolution}\n` : ''}`).join('\n')).join('\n') + '\n\n---\n\n' + KONTEKS_MD; }; // 2026.11.28 (F6): Konteks Memori ikut di .md, dari docs/CONTEXT.md
 function dnDl(kind) {
@@ -3069,11 +3069,15 @@ tv=function(){const t0=Q.tb;Q.tb='all';const all=tFilt();Q.tb=t0;const nC=all.fi
 
 /* ---------- DN-261027-073834-657: form transaksi lebih lega — bagian opsional disembunyikan ---------- */
 (function(){const T=tf;tf=function(){const r=T.apply(this,arguments);setTimeout(tfTidy,0);return r}})();
-function tfTidy(){const sh=$('#m .sh2');if(!sh||sh.dataset.td||!$('#f_m'))return;sh.dataset.td=1;const grab=id=>{const el=$('#'+id);if(!el)return [];const p=el.previousElementSibling;return p&&p.classList.contains('lb')?[p,el]:[el]};
- const items=[...grab('f_lb'),...grab('f_nt'),...grab('f_rf')],rb=$('#f_rb'),rbBox=rb&&rb.closest('.op'),rf2=$('#f_rf2');if(rbBox)items.push(rbBox);if(rf2)items.push(rf2);if(!items.length)return;
- const has=[($('#f_lb')||{}).value,($('#f_nt')||{}).value,($('#f_rf')||{}).value].some(v=>String(v||'').trim())||(rb&&rb.checked);
- const d=document.createElement('details');d.className='tf-more';if(has)d.open=true;d.innerHTML=`<summary>${ic('sliders',13)} Detail lainnya <span class="mu" style="font-weight:500">— nama transaksi, catatan, no. referensi, reimburse</span>${ic('dn2',14).replace('class="ic"','class="ic cv"')}</summary><div class="tf-mb"></div>`;
- const g=$('#f_d')&&$('#f_d').closest('.grid');(g||items[0]).after?(g?g.after(d):items[0].before(d)):0;const mb=d.querySelector('.tf-mb');items.forEach(x=>mb.appendChild(x))}
+/* 2026.12.02 (DN-261208-071400-987): "Detail lainnya" dihapus — tampil ganda. Reimburse sudah di atas (Reimburse ke), no. referensi di kolom utama.
+   Catatan tampil langsung (1 baris, melebar saat diketik); nama transaksi lama disembunyikan (nilainya tetap tersimpan, merchant = nama). */
+function tfTidy(){const sh=$('#m .sh2');if(!sh||sh.dataset.td||!$('#f_m'))return;sh.dataset.td=1;
+ const hide=el=>{if(!el)return;el.style.display='none';const p=el.previousElementSibling;if(p&&p.classList.contains('lb'))p.style.display='none'};
+ hide($('#f_lb'));const rb=$('#f_rb'),rbBox=rb&&rb.closest('.op');if(rbBox&&$('.rbw18'))rbBox.style.display='none';
+ const nt=$('#f_nt'),rf=$('#f_rf');if(nt){nt.rows=1;nt.classList.add('nt32');nt.placeholder=nt.placeholder||'Catatan (opsional)';const fit=()=>{nt.style.height='auto';nt.style.height=Math.min(160,nt.scrollHeight+2)+'px'};nt.addEventListener('input',fit);setTimeout(fit,0);
+  const p=nt.previousElementSibling;if(rf&&rf.parentNode){const anchor=$('#f_rf2')||rf;if(p&&p.classList.contains('lb'))anchor.after(p);(p&&p.classList.contains('lb')?p:anchor).after(nt)}}
+ const rf2=$('#f_rf2');if(rf2&&rf&&rf2.previousElementSibling!==rf)rf.after(rf2);
+ try{if(FM&&FM.id&&FM.tf9){const t=(S.tx||[]).find(x=>x.ID==FM.id),k=t&&(JSON.parse(t.Items||'{}')||{}).rk;if(k){FM.tf9.rk32=k;const l=$('#f_rfl .rk32');if(l)l.textContent=k=='pay'?'No. ID pembayaran / referensi':'No. ID pesanan / invoice'}}}catch(e){} /* 2026.12.02 (663) */}
 
 /* ---------- DN-261027-092224-997: Konteks & SnK kartu — ambil dari website resmi ---------- */
 (function(){const C=ctxM;ctxM=function(id){const r=C.apply(this,arguments),c=S.cards.find(x=>x.ID==id),x=cctxOf(c)||{},ta=$('#cx_nt');if(ta){const p=ta.previousElementSibling,box=document.createElement('div');
@@ -6511,7 +6515,7 @@ function tf9(id){const sh=$('#m .sh2');if(!sh||sh.classList.contains('tf9')||!$(
  /* tanggal + jam, metode pembayaran, No. pesanan wajib */
  const d=$('#f_d');if(d&&!$('#f_tm9')){d.insertAdjacentHTML('afterend',`<input id="f_tm9" type="time" class="inp mt-1" value="${E(FM.tf9.time)}" title="Jam transaksi (bila ada)">`);const lb=d.previousElementSibling;if(lb&&lb.classList.contains('lb')){lb.textContent='Tanggal & jam';lb.classList.add('req9')}}
  const s=$('#f_s');if(s&&!$('#f_pm9')&&kd=='EXPENSE'){s.closest('.grid').insertAdjacentHTML('afterend',`<p class="lb req9">Metode pembayaran</p><div class="cps9" id="f_pm9">${Object.entries(PAYL9).map(([k,l])=>`<button type="button" class="${FM.tf9.pay==k?'on':''}" onclick="FM.tf9.pay='${k}';[...this.parentNode.children].forEach(b=>b.classList.toggle('on',b===this))">${l}</button>`).join('')}</div>`)}
- const rf=$('#f_rf');if(rf&&kd=='EXPENSE'){const lb=rf.previousElementSibling;const m=$('#f_m');const w=document.createElement('div');w.innerHTML=`<p class="lb">No. ID pesanan / invoice <span class="mu7" style="text-transform:none;letter-spacing:0">· opsional</span></p>`;m.closest('div')===sh?0:0;const anchor=$('#f_lb')?$('#f_lb').previousElementSibling:null;if(anchor&&anchor.parentNode===m.parentNode)m.parentNode.insertBefore(w,anchor);else m.parentNode.insertBefore(w,m.nextSibling); /* 2026.11.16: dulu error bila #f_lb sudah dipindah ke "Detail lainnya" → sisa tf9 (mata uang, keranjang, pratinjau foto) tidak jalan */w.appendChild(rf);if(lb&&lb.classList.contains('lb'))lb.remove();
+ const rf=$('#f_rf');if(rf&&kd=='EXPENSE'){const lb=rf.previousElementSibling;const m=$('#f_m');const w=document.createElement('div');w.innerHTML=`<p class="lb" id="f_rfl"><span class="rk32">No. ID pesanan / invoice</span> <span class="mu7" style="text-transform:none;letter-spacing:0">· opsional</span></p>`;m.closest('div')===sh?0:0;const anchor=$('#f_lb')?$('#f_lb').previousElementSibling:null;if(anchor&&anchor.parentNode===m.parentNode)m.parentNode.insertBefore(w,anchor);else m.parentNode.insertBefore(w,m.nextSibling); /* 2026.11.16: dulu error bila #f_lb sudah dipindah ke "Detail lainnya" → sisa tf9 (mata uang, keranjang, pratinjau foto) tidak jalan */w.appendChild(rf);if(lb&&lb.classList.contains('lb'))lb.remove();
   w.insertAdjacentHTML('beforeend',`<label class="mu7 inline-flex items-center gap-1 mt-1"><input type="checkbox" id="f_nr9" onchange="FM.tf9.noRef=this.checked"> tidak ada nomor (mis. warung / tunai)</label>`);const ml=m.previousElementSibling;if(ml&&ml.classList.contains('lb'))ml.classList.add('req9')}
  /* mata uang = dropdown di kotak nominal */
  const a=$('#f_a'),cg=$('#f_cg');if(a&&cg){cg.style.display='none';const w=document.createElement('div');w.className='cu9';a.parentNode.insertBefore(w,a);w.appendChild(a);a.style.flex='1';w.insertAdjacentHTML('afterbegin',`<select id="f_cu9" class="inp" onchange="tfCur9(this.value)">${[...new Set((S.settings.Active_Currencies||[]).concat(CUR9))].map(c=>`<option ${c==FM.cu?'selected':''}>${c}</option>`).join('')}</select>`);
@@ -6533,7 +6537,7 @@ async function tfFiles9(F){if(!F.length||!FM||!FM.tf9)return;const X=FM.tf9,me=F
  X.up27=Promise.all(ups);let txt='';
  try{for(const f of fs){try{txt+='\n=== DOKUMEN ===\n'+await ocrFile9(f)}catch(e){}if(FM===me)try{ocrQuick27()}catch(e){}}
   if(FM!==me)return;
-  const sp31=spFind31(txt);if(sp31){spApply31(sp31)}try{pmAuto18()}catch(e){} /* 2026.12.01 Smart Parse: pola tersimpan dulu, tanpa AI */
+  const sp31=spFind31(txt);if(sp31){spApply31(sp31)}try{cardApply32(txt)}catch(e){}try{refKind32(txt)}catch(e){}try{pmAuto18()}catch(e){} /* 2026.12.02 (694): kartu dari 4 digit di bukti */ /* 2026.12.01 Smart Parse: pola tersimpan dulu, tanpa AI */
   if(sp31&&sp31.full){tfCart9();toast('Diisi dari pola bukti tersimpan — tanpa AI')}
   else if(txt.replace(/\s/g,'').length>=20){tfBusy27(1,'AI mengisi kolom…');const o=await call('api_aiItems',[{text:txt.slice(0,30000)}]);if(FM!==me)return;
    const set=(id,v)=>{const e=$('#'+id);if(e&&v&&(!String(e.value).trim()||(e.classList.contains('aiv')&&!e.dataset.u26)))fill27(e,v)};
@@ -6551,7 +6555,7 @@ async function tfFiles9(F){if(!F.length||!FM||!FM.tf9)return;const X=FM.tf9,me=F
   if(rf.trim()){const v=rf.trim().split(/\s*,\s*/),dup=(S.tx||[]).find(t=>t.ID!=id&&(v.includes(String(t.Ref_No||'').trim())||v.some(z=>z&&String(t.Items||'').includes('"'+z+'"'))));if(dup&&!await askSure(`No. pesanan ini sudah tercatat: <b>${E(tName(dup))}</b> ${fdd(dup.Date)} ${rp(dup.Approx_IDR)}. Simpan lagi bisa jadi double input / double reimburse.`,{title:'Kemungkinan dobel',yes:'Tetap simpan',danger:true}))return}}
  try{spLearn31()}catch(e){} /* 2026.12.01 (128): bandingkan OCR dengan isian akhir → simpan pola */
  return S0.apply(this,arguments)}})();
-(function(){const C0=call;call=async function(a,p){if(a=='api_saveTransaction'&&FM&&FM.tf9&&p&&p[1]&&(p[1].Kind||'EXPENSE')=='EXPENSE'&&!p[1].Items){const F=FM.tf9,L=F.lines.filter(l=>l.desc||l.amt).map(l=>({inv:l.inv||'',desc:l.desc||'',amt:Math.round(+l.amt||0),qty:l.qty||''}));if(L.length||F.files.length||F.time||F.pay)p[1].Items=JSON.stringify({v:2,lines:L,fees:F.fees,files:F.files,time:F.time,pay:F.pay})}if(a=='api_saveTransaction'&&FM&&FM.tf9&&p&&p[1]&&FM.tf9.pay){const c={QRIS:'QRIS',ONLINE:'ONLINE',EDC:'OFFLINE',TUNAI:'OFFLINE'}[FM.tf9.pay];if(c)p[1].Channel=c} /* 2026.12.01 (456): kolom Channel = metode bayar pilihanmu */
+(function(){const C0=call;call=async function(a,p){if(a=='api_saveTransaction'&&FM&&FM.tf9&&p&&p[1]&&(p[1].Kind||'EXPENSE')=='EXPENSE'&&!p[1].Items){const F=FM.tf9,L=F.lines.filter(l=>l.desc||l.amt).map(l=>({inv:l.inv||'',desc:l.desc||'',amt:Math.round(+l.amt||0),qty:l.qty||''}));if(L.length||F.files.length||F.time||F.pay)p[1].Items=JSON.stringify({v:2,lines:L,fees:F.fees,files:F.files,time:F.time,pay:F.pay,rk:F.rk32||''})}if(a=='api_saveTransaction'&&FM&&FM.tf9&&$('#m .sh2.tf9')&&p&&p[1]&&FM.tf9.pay){const c={QRIS:'QRIS',ONLINE:'ONLINE',EDC:'OFFLINE',TUNAI:'OFFLINE'}[FM.tf9.pay];if(c)p[1].Channel=c} /* 2026.12.01 (456): kolom Channel = metode bayar pilihanmu */
  return C0.apply(this,arguments)}})();
 
 /* ---------- Catatan Developer: 27 catatan selesai ---------- */
@@ -9500,7 +9504,7 @@ addEventListener('keydown',e=>{if(e.key=='Escape')ESC18=escFgn18()?1:0},true);
 addEventListener('keydown',async e=>{if(e.key!='Escape'||e.defaultPrevented||ESC18)return;const t=e.target;if(t&&t.onkeydown&&t!==document.body)return;if(t&&t.closest&&t.closest('.akc'))return;
  const m2=$('#m2 .ov');if(m2){e.preventDefault();cm2();return}
  const ov=$('#m .ov');if(!ov)return;e.preventDefault();const sh=ov.querySelector('.sh2');
- if(sh&&sh.dataset.dirty17&&!await askSure('Isian yang sudah diubah di jendela ini belum disimpan.',{title:'Tutup tanpa menyimpan?',yes:'Ya, tutup',no:'Kembali'}))return;cm()});
+ if(sh&&(sh.classList.contains('tf9')&&FM&&FM.id?sh.dataset.u31:sh.dataset.dirty17)&&!await askSure('Isian yang sudah diubah di jendela ini belum disimpan.',{title:'Tutup tanpa menyimpan?',yes:'Ya, tutup',no:'Kembali'}))return;cm()});
 
 /* ---------- DN-261113-112111-180: tampilan cepat sumber dana — nama · pemegang · ••4 digit (kotak tidak memanjang) ---------- */
 spLbl15=function(s){const v=s.value;if(!v||v=='CC:__')return `${bLogo15('','?',22)}<span class="t"><span class="e">${FM&&FM.k=='INCOME'?'— pilih rekening / dompet —':'Kosong — ditebak pola & dikonfirmasi tagihan / CSV'}</span></span>`;const o=srcInfo15(v);if(!o)return `<span class="t">${E((s.selectedOptions[0]||{}).textContent||v)}</span>`;
@@ -9544,7 +9548,7 @@ let AKE18=0;async function akEnsure18(){if(AKE18||!loaded||!S.settings)return;AK
  try{await saveLists({purposes:P0.concat(need.map(([n,p])=>({name:n,personal:p,parent:''})))})}catch(e){}}
 function rb18(){const pp=$('#f_pp');if(!pp||pp.dataset.rb18)return;pp.dataset.rb18=1;const cell=pp.parentNode,grid=cell.parentNode;cell.style.display='none';
  const cur=pp.value,top=akTop18(cur);const w=document.createElement('div');w.className='rbw18';
- w.innerHTML=`<p class="lb" style="display:flex;align-items:center;gap:6px">Reimburse ke ${tipI('Siapa yang menanggung transaksi ini. Boleh dikosongkan — konfirmasi final saat konfirmasi tagihan.')}<span style="flex:1"></span>${cpurps().some(x=>!x.parent&&!AK18.some(a=>a[0]==x.name))?`<a href="#" class="mu7" style="font-weight:500" onclick="event.preventDefault();akTidy18()">rapikan akun lama</a>`:''}</p>
+ w.innerHTML=`<p class="lb" style="display:flex;align-items:center;gap:6px">Reimburse ke ${tipI('Siapa yang menanggung transaksi ini. Boleh dikosongkan — konfirmasi final saat konfirmasi tagihan.')}<span style="flex:1"></span></p>
  <div class="rb18" role="radiogroup">${AK18.map(([v,l,i])=>`<button type="button" data-rb="${E(v)}" class="${top==v?'on':''}" role="radio" aria-checked="${top==v}">${ic(i,13)}<span>${l}</span></button>`).join('')}</div><div class="rbs18" id="rbs18"></div>`;
  grid.parentNode.insertBefore(w,grid);rbSub18(top,cur);
  /* fitur reimburse klien lama disembunyikan dari form (data lama tetap) */
@@ -12316,7 +12320,7 @@ function min26(){const ov=$('#m .ov');if(!ov)return;MIN26.el=ov;MIN26.fm=FM;MIN2
  let p=$('#mn26');if(!p){p=document.createElement('div');p.id='mn26';p.className='mn26';document.body.appendChild(p)}p.innerHTML=`${ic('note',14)} <span>Tambah Transaksi${t?' · '+E(t.slice(0,28)):''} — draf</span><button type="button" onclick="unmin26()">Lanjutkan</button><button type="button" class="x" onclick="dropMin26()" aria-label="Hapus draf">${ic('x',13)}</button>`;p.style.display=''}
 function unmin26(){if(!MIN26.el)return;const cur=$('#m .ov');if(cur)cur.remove();$('#m').appendChild(MIN26.el);FM=MIN26.fm;try{DET22=MIN26.det}catch(e){}MIN26.el=null;const p=$('#mn26');if(p)p.style.display='none';requestAnimationFrame(()=>{const o=$('#m .ov');o&&o.classList.add('sh')})}
 async function dropMin26(){if(!await askSure('Draf transaksi yang dikecilkan akan dihapus.',{title:'Hapus draf?',yes:'Ya, hapus',danger:true}))return;MIN26.el=null;MIN26.fm=null;const p=$('#mn26');if(p)p.style.display='none'}
-async function close26(){const sh=$('#m .sh2.tf9');const dirty=sh&&([...sh.querySelectorAll('input:not([type=hidden]),textarea')].some(i=>i.type!='checkbox'&&i.type!='file'&&String(i.value||'').trim()&&!/^f_(d|tm9|cu9)$/.test(i.id))||(FM&&FM.tf9&&(FM.tf9.files||[]).length));
+async function close26(){const sh=$('#m .sh2.tf9');const dirty=sh&&(FM&&FM.id?!!sh.dataset.u31:[...sh.querySelectorAll('input:not([type=hidden]),textarea')].some(i=>i.type!='checkbox'&&i.type!='file'&&String(i.value||'').trim()&&!/^f_(d|tm9|cu9)$/.test(i.id))||(FM&&FM.tf9&&(FM.tf9.files||[]).length)); /* 2026.12.02 (DN-261208-071251-650): Edit tanpa perubahan dari kamu = tutup langsung */
  if(dirty&&!await askSure('Semua isian & bukti yang belum disimpan akan dihapus.',{title:'Tutup & hapus isian?',yes:'Ya, tutup',danger:true}))return;if(sh)delete sh.dataset.dirty17;cm()}
 tf=(function(T0){return function(id,pre){if(MIN26.el&&!id&&!pre){unmin26();return}return T0.apply(this,arguments)}})(tf);
 new MutationObserver(()=>{if($('#m .sh2.tf9 h3')&&!$('#m .sh2.tf9 .wc26'))wc26()}).observe(document.getElementById('m'),{childList:true,subtree:true});
@@ -13498,20 +13502,7 @@ function spApply31(h) {
    Dulu kolom Channel menebak dari nama merchant (OFFLINE ditampilkan "EDC") walau di form kamu pilih QRIS. */
 function payCh31(t) { let p = ''; try { p = (itParse(t.Items) || {}).pay || ''; } catch (e) { } if (!p) try { p = (JSON.parse(t.Items || '{}') || {}).pay || ''; } catch (e) { } return { QRIS: 'QRIS', ONLINE: 'ONLINE', EDC: 'OFFLINE', TUNAI: 'OFFLINE' }[p] || ''; }
 
-/* ---------- Catatan rilis + tur fitur baru (pengguna lama) ---------- */
-const REL_CUR = {
-  version: 'kartuku-sb 2026.12.01',
-  points: [
-    'Smart Parse: booq membandingkan hasil baca bukti dengan isian akhirmu — bukti berpola sama berikutnya terisi otomatis TANPA AI (garis hijau).',
-    'Metode bayar lebih tepat: Shopee & belanja online tidak lagi dianggap EDC.',
-    'Kolom Channel di Transaksi kini sama dengan metode bayar yang kamu pilih.',
-    'Ruang kerja lebih lega: judul halaman mentok atas, lonceng pindah ke pojok kanan.'
-  ],
-  tour: () => [
-    { tab: 't', sel: () => [document.querySelector('#v>.h7'), '#v'], mood: 'idea', title: 'Mentok atas', text: 'Judul & tombol Catat kini di paling atas — baris di bawahnya lebih banyak terlihat.' },
-    { tab: 't', sel: () => [document.querySelector('#v>.h7 .cat7'), '#v>.h7'], mood: 'analyzing', title: 'Smart Parse', text: 'Simpan transaksi dari bukti sekali — bukti berpola sama berikutnya terisi sendiri tanpa AI (garis hijau). Koreksimu ikut dipelajari.' }
-  ]
-};
+/* REL_CUR dipindah ke src/js/904-rilis-2026.12.02.js */
 
 /* ---------- daftar selesai ---------- */
 Object.assign(DN_DONE, {
@@ -13519,6 +13510,106 @@ Object.assign(DN_DONE, {
   'DN-261203-165206-456': ['kartuku-sb 2026.12.01', 'Transaksi › kolom Channel = metode bayar yang kamu pilih saat input (QRIS tetap QRIS). Disimpan bersama transaksi.'],
   'DN-261203-094329-128': ['kartuku-sb 2026.12.01', 'Smart Parse: setiap simpan transaksi berbukti, teks OCR dibandingkan dengan isian akhir (AI atau manual) → pola disimpan; bukti berpola sama terisi otomatis.'],
   'DN-261203-094024-152': ['kartuku-sb 2026.12.01', 'Metode bayar: tidak lagi dipaksa EDC karena ada 4 digit kartu; urutan tebak = pola/merchant dipelajari → Online (Shopee dll.) → QRIS → EDC → Transfer → Tunai. Pola tersimpan mengisi tanpa AI.']
+});
+/* =====================================================================
+ * kartuku-sb 2026.12.02 — 7 catatan developer (permintaan 08-Des-2026)
+ * Fungsi biasa tanpa pembungkus.
+ * ===================================================================== */
+
+/* ---------- Edit transaksi: tutup tanpa tanya bila KAMU belum mengubah apa pun (DN-261208-071251-650) ----------
+   Hanya ketikan/klik asli (isTrusted) yang dihitung — isian otomatis OCR/AI saat membuka tidak dianggap perubahan. */
+['input', 'change'].forEach(ev => document.addEventListener(ev, e => { if (!e.isTrusted) return; const sh = e.target.closest && e.target.closest('#m .sh2'); if (sh) sh.dataset.u31 = '1'; }, true));
+document.addEventListener('click', e => { if (!e.isTrusted) return; const b = e.target.closest && e.target.closest('#m .sh2 button,#m .sh2 [role=button]'); if (!b) return; if (b.closest('.mh9,.tfh9') || /^(close26|min26|cm\(|tfPv|pv30|fView|ocrShow)/.test(b.getAttribute('onclick') || '')) return; const sh = b.closest('.sh2'); if (sh && b.closest('.tf9r,.sg,.op,.rbw18,#f_pm9')) sh.dataset.u31 = '1'; }, true);
+
+/* ---------- Transaksi › tabel: klik untuk ganti Channel · Metode bayar · Kategori · Akun (DN-261208-071215-480) ----------
+   Tanpa membuka Edit. Kolom dikenali dari judulnya. Simpan langsung 1 permintaan per perubahan. */
+function ceCol32(td) { const tb = td.closest('table'), i = [...td.parentNode.children].indexOf(td), th = tb && tb.querySelectorAll('thead th')[i]; return th ? th.textContent.replace(/\s+/g, ' ').trim().toLowerCase() : ''; }
+document.addEventListener('click', e => {
+  const td = e.target.closest && e.target.closest('table.tt7 tbody tr.r > td'); if (!td || e.target.closest('input,a,.ck15')) return;
+  const tr = td.parentNode, m = ((tr.getAttribute('onclick') || '').match(/txOpen7\('([^']+)'\)/) || [])[1]; if (!m) return;
+  const t = (S.tx || []).find(x => x.ID == m); if (!t || (t.Kind && t.Kind != 'EXPENSE') || t.Reversal_Of || t.Reversed_By) return;
+  const col = ceCol32(td); let f = '';
+  if (/^channel/.test(col)) f = 'ch'; else if (/metode bayar|sumber/.test(col)) f = 'src'; else if (/^kategori/.test(col)) f = 'cat'; else if (/^akun/.test(col)) f = 'pp';
+  if (!f) return; e.stopPropagation(); e.preventDefault();
+  if (f == 'ch') return chPick({ stopPropagation() { }, preventDefault() { }, currentTarget: td }, 't', t.ID);
+  if (f == 'src') return pmEdit14({ currentTarget: td }, t.ID);
+  if (f == 'cat') { const L = catSort27((S.cats || []).filter(c => !c.Kind || /^(Pengeluaran|EXPENSE)$/i.test(c.Kind))).map(c => [c.ID, (c.Icon ? '' : '') + E(catFull27(c))]); L.unshift(['', '<i>— tanpa kategori —</i>']);
+    return popMenu(td, 'Kategori', L, t.Category_ID || '', async v => { if (v == (t.Category_ID || '')) return; const old = t.Category_ID; t.Category_ID = v; render(); try { await call('api_saveTransaction', [uuid(), { ...t, Category_ID: v, _p: undefined }]); toast('Kategori diperbarui'); refreshSoon && refreshSoon(); } catch (x) { t.Category_ID = old; render(); toast(x.message); } }); }
+  if (f == 'pp') { const L = AK18.map(a => [a[0], ic(a[2], 12) + ' ' + E(a[1])]); (cpurps() || []).forEach(p => { if (!L.some(x => x[0] == p.name)) L.push([p.name, ic('tag', 12) + ' ' + E(p.name)]); }); L.unshift(['', '<i>— belum ditentukan —</i>']);
+    return popMenu(td, 'Akun / reimburse ke', L, t.Purpose || '', async v => { if (v == (t.Purpose || '')) return; const old = t.Purpose; t.Purpose = v; render(); try { await call('api_bulkPurpose24', [uuid(), { changes: [{ id: t.ID, purpose: v }] }]); toast('Akun diperbarui'); } catch (x) { t.Purpose = old; render(); toast(x.message); } }); }
+}, true);
+
+/* ---------- Kartu dari hasil baca bukti (DN-261206-194945-694) ----------
+   Cari 4 digit terakhir kartu di bukti (••2082 / ****2082 / xxxx 2082 / nomor 16 digit → 4 terakhir), cocokkan dengan kartu & debit milikmu.
+   Bila 2 kartu sama 4 digitnya, nama bank di bukti jadi penentu. Dipilih otomatis kecuali kamu sudah memilih sendiri. */
+function l4Ocr32(txt) {
+  const T = String(txt || ''), out = [], push = x => { if (x && !out.includes(x)) out.push(x); };
+  T.replace(/(?:[*•xX#]{2,}[\s-]*|(?:no\.?\s*)?(?:kartu|card)[^0-9\n]{0,24}?(?:[*•xX#]+[\s-]*)?)(\d{4})\b/gi, (m, d) => { push(d); return m; });
+  T.replace(/\b\d{4}[\s-]?\d{2}[\d*xX•]{2}[\s-]?[\d*xX•]{4}[\s-]?(\d{4})\b/g, (m, d) => { push(d); return m; });
+  return out;
+}
+function cardFromOcr32(txt) {
+  const T = String(txt || '').toUpperCase(), L = l4Ocr32(txt); if (!L.length) return null;
+  const C = (S.cards || []).filter(c => c.Status != 'Nonaktif').map(c => ({ v: 'CC:' + c.ID, l4: String(c.Last4 || ''), nm: c.Name || '', bk: String(c.Bank || c.Name || '').split(/\s+/)[0].toUpperCase() }))
+    .concat((S.accounts || []).filter(a => a.type == 'DEBIT' && a.status != 'Nonaktif').map(a => ({ v: 'DEBIT:' + a.id, l4: String(a.last4 || ''), nm: a.name || '', bk: String(a.bank || a.name || '').split(/\s+/)[0].toUpperCase() })));
+  for (const l4 of L) { const m = C.filter(c => c.l4 == l4); if (m.length == 1) return { ...m[0], how: 'Kartu ••' + l4 + ' terbaca di bukti' }; if (m.length > 1) { const b = m.filter(c => c.bk && T.includes(c.bk)); if (b.length == 1) return { ...b[0], how: 'Kartu ••' + l4 + ' + nama bank terbaca di bukti' }; } }
+  return null;
+}
+function cardApply32(txt) {
+  const s = $('#f_s'), h = cardFromOcr32(txt); if (!s || !h || s.dataset.usr32) return false;
+  if (![...s.options].some(o => o.value == h.v) || s.value == h.v) return false;
+  s.value = h.v; s.classList.add('aiv'); s.dispatchEvent(new Event('change', { bubbles: true })); try { spSync15(); const b = $('#sp15b'); if (b) b.dataset.tip = h.how; } catch (e) { }
+  toast(h.how + ' → ' + h.nm); return true;
+}
+document.addEventListener('change', e => { if (e.isTrusted && e.target && e.target.id == 'f_s') e.target.dataset.usr32 = '1'; }, true);
+
+/* ---------- Sapaan harian (Selamat pagi/malam): bisa dimatikan (DN-261206-193957-561) ----------
+   Pilihan disimpan di perangkat ini; nyalakan lagi dari lonceng › Notifikasi. */
+function greetFoot32(g) {
+  let off = false; try { off = !!localStorage.getItem('booq:greet:off'); } catch (e) { }
+  return `<label class="gf32"><input type="checkbox" ${g ? '' : (off ? '' : 'checked')} onchange="greetSet32(${g ? '!this.checked' : 'this.checked'})"> ${g ? 'Jangan tampilkan sapaan ini otomatis lagi' : 'Tampilkan ringkasan ini otomatis sekali sehari (sapaan)'}</label>`;
+}
+function greetSet32(on) { try { if (on) localStorage.removeItem('booq:greet:off'); else localStorage.setItem('booq:greet:off', '1'); } catch (e) { } toast(on ? 'Sapaan harian dinyalakan' : 'Sapaan harian tidak akan muncul otomatis lagi — tetap bisa dibuka lewat lonceng'); }
+
+/* ---------- No. ID pembayaran vs No. ID pesanan, sesuai dokumen (DN-261205-194915-663) ----------
+   Bukti dari bank / dompet digital / pembayaran (transfer, QRIS, "Pembayaran Berhasil", m-banking) → "No. ID pembayaran / referensi".
+   Struk / invoice toko (pesanan, order, invoice, kasir) → "No. ID pesanan / invoice". Disimpan di Items.rk ('pay' | 'order'). */
+function docKind32(txt) {
+  const T = String(txt || '').toLowerCase();
+  const pay = (T.match(/transfer|bi[- ]?fast|pembayaran berhasil|transaksi berhasil|qris|m-?banking|mobile banking|livin|brimo|bca mobile|mybca|octo|jenius|no\.?\s*ref(?:erensi)?|reference|virtual account|top ?up|pengisian saldo|gopay|ovo|dana|shopeepay|rekening tujuan|penerima/g) || []).length;
+  const ord = (T.match(/pesanan|order|invoice|no\.?\s*faktur|kasir|cashier|struk|receipt|qty|subtotal|item|produk|barang|ongkos kirim|ongkir/g) || []).length;
+  return pay > ord ? 'pay' : ord ? 'order' : pay ? 'pay' : '';
+}
+function refKind32(txt) {
+  const k = docKind32(txt); if (!k || !FM || !FM.tf9) return; FM.tf9.rk32 = k;
+  const l = $('#f_rfl .rk32'), rf = $('#f_rf'); if (l) l.textContent = k == 'pay' ? 'No. ID pembayaran / referensi' : 'No. ID pesanan / invoice';
+  if (rf) rf.placeholder = k == 'pay' ? 'No. referensi / transaksi dari bank atau dompet digital' : 'No. pesanan / invoice dari toko';
+}
+
+/* ---------- Catatan rilis + tur fitur baru (pengguna lama) ---------- */
+const REL_CUR = {
+  version: 'kartuku-sb 2026.12.02',
+  points: [
+    'Transaksi: klik Channel, Metode bayar, Kategori, atau Akun di tabel untuk langsung mengganti — tanpa buka Edit.',
+    'Kartu terisi otomatis dari 4 digit terakhir yang tertulis di bukti.',
+    'Label nomor menyesuaikan dokumen: ID pembayaran (bukti bank) atau ID pesanan (struk toko).',
+    'Form lebih rapi: "Detail lainnya" & "rapikan akun lama" dihapus; Edit tanpa perubahan langsung tertutup.',
+    'Sapaan harian bisa dimatikan ("Jangan tampilkan lagi").'
+  ],
+  tour: () => [
+    { tab: 't', sel: () => [document.querySelector('.tt7 tbody tr.r td.ch24'), '#v table'], mood: 'idea', title: 'Klik untuk ganti', text: 'Channel, Metode bayar, Kategori, dan Akun bisa diganti langsung dari tabel — cukup klik selnya.' }
+  ]
+};
+
+/* ---------- daftar selesai ---------- */
+Object.assign(DN_DONE, {
+  'DN-261208-071426-297': ['kartuku-sb 2026.12.02', 'Catat/Edit Transaksi: tautan "rapikan akun lama" di Reimburse ke dihapus.'],
+  'DN-261208-071400-987': ['kartuku-sb 2026.12.02', 'Catat/Edit Transaksi: lipatan "Detail lainnya" dihapus (ganda). Reimburse di atas, no. referensi di kolom utama, Catatan tampil langsung; nama transaksi lama disembunyikan (nilai tetap tersimpan).'],
+  'DN-261208-071251-650': ['kartuku-sb 2026.12.02', 'Edit Transaksi: bila kamu belum mengubah apa pun, tombol tutup / Esc langsung menutup tanpa konfirmasi (isian otomatis OCR/AI tidak dihitung).'],
+  'DN-261208-071215-480': ['kartuku-sb 2026.12.02', 'Transaksi › tabel: klik sel Channel, Metode bayar, Kategori, atau Akun → pilihan muncul, simpan langsung tanpa buka Edit.'],
+  'DN-261206-194945-694': ['kartuku-sb 2026.12.02', 'Catat dari bukti: 4 digit terakhir kartu (****2082, xxxx 2082, nomor 16 digit) dicocokkan dengan kartu & debitmu → sumber dana terpilih otomatis (nama bank penentu bila 4 digit sama). Pilihanmu sendiri tidak ditimpa.'],
+  'DN-261206-193957-561': ['kartuku-sb 2026.12.02', 'Sapaan harian (Selamat pagi/malam): centang "Jangan tampilkan sapaan ini otomatis lagi"; nyalakan lagi dari lonceng › Notifikasi.'],
+  'DN-261205-194915-663': ['kartuku-sb 2026.12.02', 'Catat: label nomor otomatis "No. ID pembayaran / referensi" untuk bukti bank/dompet digital, "No. ID pesanan / invoice" untuk struk toko; jenisnya disimpan bersama transaksi.']
 });
 </script>
 <style id="ds29">
@@ -13720,5 +13811,9 @@ body:has(#pv30) #dnfab,body:has(#pv30) .bt26{opacity:0;pointer-events:none} /* t
 @media (max-width:899px){#v{padding-top:0!important}#v>.h7{padding-top:6px!important;padding-bottom:6px!important}}
 /* Smart Parse: isian dari pola tersimpan = hasil belajar (garis hijau kiri, teks normal), beda dari isian AI (ungu miring) */
 .inp.sx-learned,select.sx-learned{box-shadow:inset 3px 0 0 var(--learned)!important;background:#F3FBF6!important;color:var(--fg)!important;font-style:normal!important}
+/* Sel tabel yang bisa diklik untuk diganti (DN-261208-071215-480) */
+.tt7 tbody tr.r>td.ch24,.tt7 tbody tr.r>td.ap25{cursor:pointer}
+.tt7 tbody tr.r>td.hm:hover{box-shadow:inset 0 0 0 1px var(--brand);border-radius:6px;background:#fff!important}
+.gf32{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12.5px;color:var(--mu);cursor:pointer}.gf32 input{width:16px;height:16px;accent-color:var(--brand)}
 </style>
 </body></html>

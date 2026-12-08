@@ -1,4 +1,4 @@
-/* booq.id · sw.js — Standar App Hermawan F14. Versi: kartuku-sb 2026.12.01 (diisi build.mjs = APP_VERSION).
+/* booq.id · sw.js — Standar App Hermawan F14. Versi: kartuku-sb 2026.12.02 (diisi build.mjs = APP_VERSION).
    - Navigasi (index.html): jaringan dulu maks 3,5 dtk → salinan terakhir → offline.html.
    - Aset (ikon, gambar BOO, font, skrip & CSS CDN): stale-while-revalidate.
    - POST & API Supabase TIDAK PERNAH di-cache. Data tetap dari server. */
