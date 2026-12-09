@@ -1,4 +1,4 @@
-/* rekapharta.id · sw.js — Standar App Hermawan F14. Versi: rekapharta 2026.12.10-a1v (diisi build.mjs = APP_VERSION).
+/* rekapharta.id · sw.js — Standar App Hermawan F14. Versi: rekapharta v1.2.0 (diisi build.mjs = APP_VERSION).
    - Navigasi (index.html): jaringan dulu maks 3,5 dtk → salinan terakhir → offline.html.
    - Aset (ikon, gambar Dita, font, skrip & CSS CDN): stale-while-revalidate.
    - POST & API Supabase TIDAK PERNAH di-cache. Data tetap dari server. */
