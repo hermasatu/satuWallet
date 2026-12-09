@@ -1,7 +1,7 @@
 {
   "name": "rekapharta.id",
-  "short_name": "rekapharta",
-  "description": "Rekap Harta, Tenang Jiwa",
+  "short_name": "rekapharta.id",
+  "description": "Rekap Harta, Tenang Jiwa — keuangan pribadi, kartu kredit, tagihan, cicilan, promo & rekap harta.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -10,9 +10,8 @@
   "theme_color": "#2B4757",
   "lang": "id",
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
-    { "src": "maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }
