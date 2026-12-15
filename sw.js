@@ -1,9 +1,9 @@
-/* rekapharta.id · sw.js — Standar App Hermawan F14. Versi: rekapharta v1.3.0 (diisi build.mjs = APP_VERSION).
+/* rekapharta.id · sw.js — Standar App Hermawan F14. Versi: rekapharta v1.4.0 (diisi build.mjs = APP_VERSION).
    - Navigasi (index.html): jaringan dulu maks 3,5 dtk → salinan terakhir → offline.html.
    - Aset (ikon, gambar Dita, font, skrip & CSS CDN): stale-while-revalidate.
    - POST & API Supabase TIDAK PERNAH di-cache. Data tetap dari server. */
 const CACHE = 'rekapharta-__APP_VERSION__'.replace(/\s+/g, '-');
-const CORE = ['./', 'index.html', 'offline.html', 'manifest.webmanifest', 'icons/icon-192.png'];
+const CORE = ['./', 'index.html', 'offline.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/favicon-32.png', 'icons/favicon-16.png']; // v1.4.0: ikon tab ikut tersimpan offline
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE).catch(() => {})).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => /^(rekapharta-|booq-|rh-)/.test(k) && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 const API = u => /supabase\.co|\/functions\/v1\/|googleapis\.com\/(?!css)|accounts\.google\.com|generativelanguage/.test(u);
